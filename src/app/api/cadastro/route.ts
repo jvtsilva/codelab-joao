@@ -9,20 +9,14 @@ interface CadastroBody {
 }
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-
-// Limite ideal: até 3 contas criadas com sucesso por IP a cada 6 horas
-const SIGNUP_WINDOW_SECONDS = 6 * 60 * 60
-const SIGNUP_WINDOW_MS = SIGNUP_WINDOW_SECONDS * 1000
+const SIGNUP_WINDOW_MS = 6 * 60 * 60 * 1000 // 6 horas
 const MAX_ACCOUNTS_PER_IP = 3
-
-// Fallback em memória caso Upstash Redis não esteja configurado
-const memorySignupsMap = new Map<string, number[]>()
 
 function isStrongPassword(password: string): boolean {
   return password.length >= 8 && /[a-zA-Z]/.test(password) && /[0-9]/.test(password)
 }
 
-function getClientIp(request: Request): string {
+function getClientIp(request: Request): string | null {
   const vercelForwarded = request.headers.get('x-vercel-forwarded-for')
   const forwardedFor = request.headers.get('x-forwarded-for')
   const realIp = request.headers.get('x-real-ip')
@@ -32,92 +26,10 @@ function getClientIp(request: Request): string {
     forwardedFor?.split(',')[0].trim() ||
     realIp?.trim()
 
-  return raw || 'unknown-ip'
+  return raw || null
 }
 
-function getUpstashConfig(): { url: string; token: string } | null {
-  const url = process.env.UPSTASH_REDIS_REST_URL?.trim()
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN?.trim()
-  if (!url || !token) return null
-  return { url: url.replace(/\/+$/, ''), token }
-}
-
-function pruneMemoryTimestamps(ip: string, now: number): number[] {
-  const cutoff = now - SIGNUP_WINDOW_MS
-  const valid = (memorySignupsMap.get(ip) ?? []).filter((ts) => ts > cutoff)
-
-  if (valid.length === 0) {
-    memorySignupsMap.delete(ip)
-  } else {
-    memorySignupsMap.set(ip, valid)
-  }
-
-  return valid
-}
-
-async function isIpRateLimited(ip: string): Promise<boolean> {
-  const upstash = getUpstashConfig()
-  const key = `ratelimit:cadastro:${ip}`
-
-  if (upstash) {
-    try {
-      const res = await fetch(`${upstash.url}/get/${encodeURIComponent(key)}`, {
-        headers: { Authorization: `Bearer ${upstash.token}` },
-        cache: 'no-store',
-      })
-
-      if (res.ok) {
-        const data = (await res.json()) as { result?: string | number | null }
-        const currentCount = Number(data.result ?? 0)
-        return Number.isFinite(currentCount) && currentCount >= MAX_ACCOUNTS_PER_IP
-      }
-    } catch (err) {
-      console.error('[api/cadastro] Erro ao consultar rate limit no Upstash:', err)
-    }
-  }
-
-  const valid = pruneMemoryTimestamps(ip, Date.now())
-  return valid.length >= MAX_ACCOUNTS_PER_IP
-}
-
-async function recordSuccessfulSignup(ip: string): Promise<void> {
-  const upstash = getUpstashConfig()
-  const key = `ratelimit:cadastro:${ip}`
-
-  if (upstash) {
-    try {
-      const incrRes = await fetch(`${upstash.url}/incr/${encodeURIComponent(key)}`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${upstash.token}` },
-        cache: 'no-store',
-      })
-
-      if (incrRes.ok) {
-        const incrData = (await incrRes.json()) as { result?: number }
-        if (incrData.result === 1) {
-          await fetch(
-            `${upstash.url}/expire/${encodeURIComponent(key)}/${SIGNUP_WINDOW_SECONDS}`,
-            {
-              method: 'POST',
-              headers: { Authorization: `Bearer ${upstash.token}` },
-              cache: 'no-store',
-            }
-          )
-        }
-        return
-      }
-    } catch (err) {
-      console.error('[api/cadastro] Erro ao registrar rate limit no Upstash:', err)
-    }
-  }
-
-  const now = Date.now()
-  const valid = pruneMemoryTimestamps(ip, now)
-  valid.push(now)
-  memorySignupsMap.set(ip, valid)
-}
-
-async function verifyTurnstile(token: string, remoteIp: string): Promise<boolean> {
+async function verifyTurnstile(token: string, remoteIp: string | null): Promise<boolean> {
   const secretKey = process.env.TURNSTILE_SECRET_KEY?.trim()
 
   if (!secretKey) {
@@ -128,7 +40,7 @@ async function verifyTurnstile(token: string, remoteIp: string): Promise<boolean
   const params = new URLSearchParams()
   params.set('secret', secretKey)
   params.set('response', token)
-  if (remoteIp !== 'unknown-ip') {
+  if (remoteIp) {
     params.set('remoteip', remoteIp)
   }
 
@@ -190,16 +102,36 @@ export async function POST(request: Request) {
     )
   }
 
+  let admin
+  try {
+    admin = createAdminSupabaseClient()
+  } catch (err) {
+    console.error('[api/cadastro] Erro ao inicializar cliente admin:', err)
+    return NextResponse.json({ error: 'Configuração do servidor incompleta.' }, { status: 500 })
+  }
+
   const clientIp = getClientIp(request)
 
-  if (await isIpRateLimited(clientIp)) {
-    return NextResponse.json(
-      {
-        error:
-          'Limite de criação de contas atingido para este endereço. Tente novamente em algumas horas.',
-      },
-      { status: 429 }
-    )
+  if (clientIp) {
+    const windowStart = new Date(Date.now() - SIGNUP_WINDOW_MS).toISOString()
+
+    const { count, error: countError } = await admin
+      .from('profiles')
+      .select('id', { count: 'exact', head: true })
+      .eq('signup_ip', clientIp)
+      .gte('created_at', windowStart)
+
+    if (countError) {
+      console.error('[api/cadastro] Erro ao verificar rate limit:', countError.message)
+    } else if ((count ?? 0) >= MAX_ACCOUNTS_PER_IP) {
+      return NextResponse.json(
+        {
+          error:
+            'Limite de criação de contas atingido para este endereço. Tente novamente em algumas horas.',
+        },
+        { status: 429 }
+      )
+    }
   }
 
   const turnstileOk = await verifyTurnstile(turnstileToken, clientIp)
@@ -209,14 +141,6 @@ export async function POST(request: Request) {
       { error: 'Verificação anti-robô inválida ou expirada. Tente novamente.' },
       { status: 400 }
     )
-  }
-
-  let admin
-  try {
-    admin = createAdminSupabaseClient()
-  } catch (err) {
-    console.error('[api/cadastro] Erro ao inicializar cliente admin:', err)
-    return NextResponse.json({ error: 'Configuração do servidor incompleta.' }, { status: 500 })
   }
 
   const { data: created, error: createError } = await admin.auth.admin.createUser({
@@ -245,6 +169,7 @@ export async function POST(request: Request) {
       {
         id: userId,
         full_name: fullName,
+        signup_ip: clientIp,
         created_at: now,
         updated_at: now,
       },
@@ -265,8 +190,6 @@ export async function POST(request: Request) {
       { status: 500 }
     )
   }
-
-  await recordSuccessfulSignup(clientIp)
 
   return NextResponse.json(
     { ok: true, message: 'Conta criada com sucesso.' },
