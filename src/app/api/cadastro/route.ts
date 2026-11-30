@@ -10,48 +10,114 @@ interface CadastroBody {
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-// Valor ideal: até 3 contas criadas com sucesso por IP a cada 6 horas
-const SIGNUP_WINDOW_MS = 6 * 60 * 60 * 1000
+// Limite ideal: até 3 contas criadas com sucesso por IP a cada 6 horas
+const SIGNUP_WINDOW_SECONDS = 6 * 60 * 60
+const SIGNUP_WINDOW_MS = SIGNUP_WINDOW_SECONDS * 1000
 const MAX_ACCOUNTS_PER_IP = 3
-const ipSignupsMap = new Map<string, number[]>()
+
+// Fallback em memória caso Upstash Redis não esteja configurado
+const memorySignupsMap = new Map<string, number[]>()
 
 function isStrongPassword(password: string): boolean {
   return password.length >= 8 && /[a-zA-Z]/.test(password) && /[0-9]/.test(password)
 }
 
-function getClientIp(request: Request): string | null {
+function getClientIp(request: Request): string {
+  const vercelForwarded = request.headers.get('x-vercel-forwarded-for')
   const forwardedFor = request.headers.get('x-forwarded-for')
   const realIp = request.headers.get('x-real-ip')
-  const raw = forwardedFor ? forwardedFor.split(',')[0].trim() : realIp?.trim()
-  return raw || null
+
+  const raw =
+    vercelForwarded?.split(',')[0].trim() ||
+    forwardedFor?.split(',')[0].trim() ||
+    realIp?.trim()
+
+  return raw || 'unknown-ip'
 }
 
-function pruneTimestamps(ip: string, now: number): number[] {
+function getUpstashConfig(): { url: string; token: string } | null {
+  const url = process.env.UPSTASH_REDIS_REST_URL?.trim()
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN?.trim()
+  if (!url || !token) return null
+  return { url: url.replace(/\/+$/, ''), token }
+}
+
+function pruneMemoryTimestamps(ip: string, now: number): number[] {
   const cutoff = now - SIGNUP_WINDOW_MS
-  const valid = (ipSignupsMap.get(ip) ?? []).filter((ts) => ts > cutoff)
+  const valid = (memorySignupsMap.get(ip) ?? []).filter((ts) => ts > cutoff)
 
   if (valid.length === 0) {
-    ipSignupsMap.delete(ip)
+    memorySignupsMap.delete(ip)
   } else {
-    ipSignupsMap.set(ip, valid)
+    memorySignupsMap.set(ip, valid)
   }
 
   return valid
 }
 
-function isIpRateLimited(ip: string): boolean {
-  const valid = pruneTimestamps(ip, Date.now())
+async function isIpRateLimited(ip: string): Promise<boolean> {
+  const upstash = getUpstashConfig()
+  const key = `ratelimit:cadastro:${ip}`
+
+  if (upstash) {
+    try {
+      const res = await fetch(`${upstash.url}/get/${encodeURIComponent(key)}`, {
+        headers: { Authorization: `Bearer ${upstash.token}` },
+        cache: 'no-store',
+      })
+
+      if (res.ok) {
+        const data = (await res.json()) as { result?: string | number | null }
+        const currentCount = Number(data.result ?? 0)
+        return Number.isFinite(currentCount) && currentCount >= MAX_ACCOUNTS_PER_IP
+      }
+    } catch (err) {
+      console.error('[api/cadastro] Erro ao consultar rate limit no Upstash:', err)
+    }
+  }
+
+  const valid = pruneMemoryTimestamps(ip, Date.now())
   return valid.length >= MAX_ACCOUNTS_PER_IP
 }
 
-function recordSuccessfulSignup(ip: string): void {
+async function recordSuccessfulSignup(ip: string): Promise<void> {
+  const upstash = getUpstashConfig()
+  const key = `ratelimit:cadastro:${ip}`
+
+  if (upstash) {
+    try {
+      const incrRes = await fetch(`${upstash.url}/incr/${encodeURIComponent(key)}`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${upstash.token}` },
+        cache: 'no-store',
+      })
+
+      if (incrRes.ok) {
+        const incrData = (await incrRes.json()) as { result?: number }
+        if (incrData.result === 1) {
+          await fetch(
+            `${upstash.url}/expire/${encodeURIComponent(key)}/${SIGNUP_WINDOW_SECONDS}`,
+            {
+              method: 'POST',
+              headers: { Authorization: `Bearer ${upstash.token}` },
+              cache: 'no-store',
+            }
+          )
+        }
+        return
+      }
+    } catch (err) {
+      console.error('[api/cadastro] Erro ao registrar rate limit no Upstash:', err)
+    }
+  }
+
   const now = Date.now()
-  const valid = pruneTimestamps(ip, now)
+  const valid = pruneMemoryTimestamps(ip, now)
   valid.push(now)
-  ipSignupsMap.set(ip, valid)
+  memorySignupsMap.set(ip, valid)
 }
 
-async function verifyTurnstile(token: string, remoteIp: string | null): Promise<boolean> {
+async function verifyTurnstile(token: string, remoteIp: string): Promise<boolean> {
   const secretKey = process.env.TURNSTILE_SECRET_KEY?.trim()
 
   if (!secretKey) {
@@ -62,7 +128,7 @@ async function verifyTurnstile(token: string, remoteIp: string | null): Promise<
   const params = new URLSearchParams()
   params.set('secret', secretKey)
   params.set('response', token)
-  if (remoteIp) {
+  if (remoteIp !== 'unknown-ip') {
     params.set('remoteip', remoteIp)
   }
 
@@ -126,7 +192,7 @@ export async function POST(request: Request) {
 
   const clientIp = getClientIp(request)
 
-  if (clientIp && isIpRateLimited(clientIp)) {
+  if (await isIpRateLimited(clientIp)) {
     return NextResponse.json(
       {
         error:
@@ -200,9 +266,7 @@ export async function POST(request: Request) {
     )
   }
 
-  if (clientIp) {
-    recordSuccessfulSignup(clientIp)
-  }
+  await recordSuccessfulSignup(clientIp)
 
   return NextResponse.json(
     { ok: true, message: 'Conta criada com sucesso.' },
