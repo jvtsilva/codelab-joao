@@ -10,8 +10,45 @@ interface CadastroBody {
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
+// Valor ideal: até 3 contas criadas com sucesso por IP a cada 6 horas
+const SIGNUP_WINDOW_MS = 6 * 60 * 60 * 1000
+const MAX_ACCOUNTS_PER_IP = 3
+const ipSignupsMap = new Map<string, number[]>()
+
 function isStrongPassword(password: string): boolean {
   return password.length >= 8 && /[a-zA-Z]/.test(password) && /[0-9]/.test(password)
+}
+
+function getClientIp(request: Request): string | null {
+  const forwardedFor = request.headers.get('x-forwarded-for')
+  const realIp = request.headers.get('x-real-ip')
+  const raw = forwardedFor ? forwardedFor.split(',')[0].trim() : realIp?.trim()
+  return raw || null
+}
+
+function pruneTimestamps(ip: string, now: number): number[] {
+  const cutoff = now - SIGNUP_WINDOW_MS
+  const valid = (ipSignupsMap.get(ip) ?? []).filter((ts) => ts > cutoff)
+
+  if (valid.length === 0) {
+    ipSignupsMap.delete(ip)
+  } else {
+    ipSignupsMap.set(ip, valid)
+  }
+
+  return valid
+}
+
+function isIpRateLimited(ip: string): boolean {
+  const valid = pruneTimestamps(ip, Date.now())
+  return valid.length >= MAX_ACCOUNTS_PER_IP
+}
+
+function recordSuccessfulSignup(ip: string): void {
+  const now = Date.now()
+  const valid = pruneTimestamps(ip, now)
+  valid.push(now)
+  ipSignupsMap.set(ip, valid)
 }
 
 async function verifyTurnstile(token: string, remoteIp: string | null): Promise<boolean> {
@@ -87,8 +124,18 @@ export async function POST(request: Request) {
     )
   }
 
-  const ipHeader = request.headers.get('x-forwarded-for')
-  const clientIp = ipHeader ? ipHeader.split(',')[0].trim() : null
+  const clientIp = getClientIp(request)
+
+  if (clientIp && isIpRateLimited(clientIp)) {
+    return NextResponse.json(
+      {
+        error:
+          'Limite de criação de contas atingido para este endereço. Tente novamente em algumas horas.',
+      },
+      { status: 429 }
+    )
+  }
+
   const turnstileOk = await verifyTurnstile(turnstileToken, clientIp)
 
   if (!turnstileOk) {
@@ -151,6 +198,10 @@ export async function POST(request: Request) {
       { error: 'Erro ao inicializar o perfil do usuário.' },
       { status: 500 }
     )
+  }
+
+  if (clientIp) {
+    recordSuccessfulSignup(clientIp)
   }
 
   return NextResponse.json(
