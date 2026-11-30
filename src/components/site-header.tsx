@@ -1,0 +1,198 @@
+'use client'
+
+import { Suspense, useEffect, useState } from 'react'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { HomeAuthActions } from '@/components/home-auth-actions'
+import { ThemeToggle } from '@/components/theme-toggle'
+
+export function SiteHeader() {
+  const pathname = usePathname()
+  const [menuOpen, setMenuOpen] = useState(false)
+
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setMenuOpen(false)
+      }
+    }
+
+    const mediaQuery = window.matchMedia('(min-width: 768px)')
+    function handleViewportChange(event: MediaQueryListEvent) {
+      if (event.matches) {
+        setMenuOpen(false)
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    mediaQuery.addEventListener('change', handleViewportChange)
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+      mediaQuery.removeEventListener('change', handleViewportChange)
+    }
+  }, [])
+
+  if (pathname === '/login' || pathname === '/cadastro') {
+    return null
+  }
+
+  function closeMenu() {
+    setMenuOpen(false)
+  }
+
+  const isAulasActive = pathname === '/aulas' || pathname.startsWith('/aulas/')
+  const isDesafiosActive = pathname === '/desafios' || pathname.startsWith('/desafios/')
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg-elevated)]/90 shadow-sm backdrop-blur-xl supports-[backdrop-filter]:bg-[var(--bg-elevated)]/80">
+      <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3.5 sm:px-8">
+        <Link
+          href="/"
+          onClick={closeMenu}
+          className="group inline-flex min-h-[38px] items-center gap-2 rounded-xl px-2 font-mono text-sm font-bold tracking-tight text-[var(--fg)] transition hover:text-[var(--accent)]"
+        >
+          <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg border border-[var(--accent)]/35 bg-[var(--accent)]/10 text-xs text-[var(--accent)] transition group-hover:border-[var(--accent)]">
+            &gt;_
+          </span>
+          <span>
+            codelab_<span className="text-[var(--accent)]">joão</span>
+          </span>
+        </Link>
+
+        {/* Navegação Desktop */}
+        <nav aria-label="Menu principal" className="hidden md:flex items-center gap-2 text-sm">
+          <Link
+            href="/aulas"
+            aria-current={isAulasActive ? 'page' : undefined}
+            className={`rounded-xl px-3.5 py-2 font-medium transition ${
+              isAulasActive
+                ? 'border border-[var(--accent)]/35 bg-[var(--accent)]/10 text-[var(--accent)]'
+                : 'text-[var(--fg-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--fg)]'
+            }`}
+          >
+            Aulas
+          </Link>
+          <Link
+            href="/desafios"
+            aria-current={isDesafiosActive ? 'page' : undefined}
+            className={`rounded-xl px-3.5 py-2 font-medium transition ${
+              isDesafiosActive
+                ? 'border border-[var(--accent)]/35 bg-[var(--accent)]/10 text-[var(--accent)]'
+                : 'text-[var(--fg-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--fg)]'
+            }`}
+          >
+            Desafios
+          </Link>
+
+          <div className="mx-1 h-5 w-px bg-[var(--border)]" aria-hidden="true" />
+
+          <ThemeToggle />
+
+          <Suspense
+            fallback={
+              <span className="px-2 font-mono text-xs text-[var(--fg-muted)]">Carregando...</span>
+            }
+          >
+            <HomeAuthActions variant="header" />
+          </Suspense>
+        </nav>
+
+        {/* Controles Mobile (Tema + Botão Menu) */}
+        <div className="flex items-center gap-2 md:hidden">
+          <ThemeToggle />
+
+          <button
+            type="button"
+            onClick={() => setMenuOpen((prev) => !prev)}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-nav-menu"
+            aria-label={menuOpen ? 'Fechar menu de navegação' : 'Abrir menu de navegação'}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--bg-subtle)] text-[var(--fg)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer"
+          >
+            {menuOpen ? (
+              <svg
+                className="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            ) : (
+              <svg
+                className="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <line x1="3" y1="12" x2="21" y2="12" />
+                <line x1="3" y1="18" x2="21" y2="18" />
+              </svg>
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Menu Dropdown Mobile */}
+      {menuOpen && (
+        <nav
+          id="mobile-nav-menu"
+          aria-label="Menu principal mobile"
+          className="border-t border-[var(--border)] bg-[var(--bg-elevated)]/95 px-4 py-4 sm:px-8 backdrop-blur-xl md:hidden"
+        >
+          <div className="mx-auto flex max-w-5xl flex-col gap-1.5 text-sm">
+            <Link
+              href="/aulas"
+              onClick={closeMenu}
+              aria-current={isAulasActive ? 'page' : undefined}
+              className={`min-h-[42px] flex items-center rounded-xl px-3.5 py-2.5 font-medium transition ${
+                isAulasActive
+                  ? 'border border-[var(--accent)]/35 bg-[var(--accent)]/10 text-[var(--accent)]'
+                  : 'text-[var(--fg-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--fg)]'
+              }`}
+            >
+              Aulas
+            </Link>
+            <Link
+              href="/desafios"
+              onClick={closeMenu}
+              aria-current={isDesafiosActive ? 'page' : undefined}
+              className={`min-h-[42px] flex items-center rounded-xl px-3.5 py-2.5 font-medium transition ${
+                isDesafiosActive
+                  ? 'border border-[var(--accent)]/35 bg-[var(--accent)]/10 text-[var(--accent)]'
+                  : 'text-[var(--fg-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--fg)]'
+              }`}
+            >
+              Desafios
+            </Link>
+
+            <div className="mt-1.5 border-t border-[var(--border)] pt-3" onClick={closeMenu}>
+              <Suspense
+                fallback={
+                  <span className="px-3 font-mono text-xs text-[var(--fg-muted)]">
+                    Carregando...
+                  </span>
+                }
+              >
+                <HomeAuthActions variant="header" />
+              </Suspense>
+            </div>
+          </div>
+        </nav>
+      )}
+    </header>
+  )
+}
+
+export default SiteHeader
