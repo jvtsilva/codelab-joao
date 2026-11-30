@@ -1,10 +1,29 @@
 'use client'
 
-import { Suspense, useEffect, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { ThemeToggle } from '@/components/theme-toggle'
+
+declare global {
+  interface Window {
+    turnstile?: {
+      render: (
+        container: HTMLElement,
+        options: {
+          sitekey: string
+          callback: (token: string) => void
+          'expired-callback'?: () => void
+          'error-callback'?: () => void
+          theme?: 'light' | 'dark' | 'auto'
+        }
+      ) => string
+      reset: (widgetId?: string) => void
+      remove: (widgetId?: string) => void
+    }
+  }
+}
 
 function getSafeNextPath(rawNext: string | null): string {
   if (!rawNext) return '/dashboard'
@@ -20,17 +39,35 @@ function LoginFormContent() {
   const cadastroConcluido = searchParams.get('cadastro') === 'ok'
   const authCallbackError = searchParams.get('erro') === 'auth'
   const nextPath = getSafeNextPath(searchParams.get('next'))
+  const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() || ''
 
   const [mode, setMode] = useState<'options' | 'email'>('options')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
+  const [turnstileToken, setTurnstileToken] = useState('')
   const [checkingSession, setCheckingSession] = useState(true)
   const [loadingEmail, setLoadingEmail] = useState(false)
   const [loadingGoogle, setLoadingGoogle] = useState(false)
   const [error, setError] = useState<string | null>(
     authCallbackError ? 'Não foi possível concluir a autenticação. Tente novamente.' : null
   )
+
+  const widgetContainerRef = useRef<HTMLDivElement | null>(null)
+  const widgetIdRef = useRef<string | null>(null)
+
+  useEffect(() => {
+    setLoadingEmail(false)
+    setLoadingGoogle(false)
+
+    const handlePageShow = () => {
+      setLoadingEmail(false)
+      setLoadingGoogle(false)
+    }
+
+    window.addEventListener('pageshow', handlePageShow)
+    return () => window.removeEventListener('pageshow', handlePageShow)
+  }, [])
 
   useEffect(() => {
     let active = true
@@ -64,6 +101,66 @@ function LoginFormContent() {
     }
   }, [router, nextPath])
 
+  useEffect(() => {
+    if (mode !== 'email' || checkingSession || !turnstileSiteKey) return
+
+    let active = true
+
+    const mountWidget = () => {
+      if (!active || !widgetContainerRef.current || !window.turnstile) return
+      if (widgetIdRef.current) return
+
+      widgetIdRef.current = window.turnstile.render(widgetContainerRef.current, {
+        sitekey: turnstileSiteKey,
+        theme: 'auto',
+        callback: (token: string) => {
+          setTurnstileToken(token)
+        },
+        'expired-callback': () => {
+          setTurnstileToken('')
+        },
+        'error-callback': () => {
+          setTurnstileToken('')
+        },
+      })
+    }
+
+    if (window.turnstile) {
+      mountWidget()
+    } else {
+      const existingScript = document.querySelector<HTMLScriptElement>(
+        'script[src^="https://challenges.cloudflare.com/turnstile/v0/api.js"]'
+      )
+
+      if (existingScript) {
+        existingScript.addEventListener('load', mountWidget)
+      } else {
+        const script = document.createElement('script')
+        script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+        script.async = true
+        script.defer = true
+        script.onload = mountWidget
+        document.head.appendChild(script)
+      }
+    }
+
+    return () => {
+      active = false
+      if (widgetIdRef.current && window.turnstile) {
+        window.turnstile.remove(widgetIdRef.current)
+        widgetIdRef.current = null
+      }
+      setTurnstileToken('')
+    }
+  }, [mode, checkingSession, turnstileSiteKey])
+
+  function resetTurnstile() {
+    setTurnstileToken('')
+    if (widgetIdRef.current && window.turnstile) {
+      window.turnstile.reset(widgetIdRef.current)
+    }
+  }
+
   async function handleGoogleLogin() {
     setError(null)
     setLoadingGoogle(true)
@@ -93,12 +190,18 @@ function LoginFormContent() {
 
   async function handleEmailSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    if (loadingEmail) return
     setError(null)
 
     const normalizedEmail = email.trim().toLowerCase()
 
     if (!normalizedEmail || !password) {
       setError('Preencha seu e-mail e sua senha.')
+      return
+    }
+
+    if (turnstileSiteKey && !turnstileToken) {
+      setError('Conclua a verificação de segurança antes de entrar.')
       return
     }
 
@@ -109,18 +212,23 @@ function LoginFormContent() {
       const { error: signInError } = await supabase.auth.signInWithPassword({
         email: normalizedEmail,
         password,
+        options: turnstileToken ? { captchaToken: turnstileToken } : undefined,
       })
 
       if (signInError) {
-        setError('E-mail ou senha inválidos.')
-        setLoadingEmail(false)
+        setError('E-mail ou senha inválidos ou verificação expirada.')
+        resetTurnstile()
         return
       }
 
+      setPassword('')
+      setTurnstileToken('')
       router.replace(nextPath)
       router.refresh()
     } catch {
       setError('Erro de conexão ao tentar entrar. Tente novamente.')
+      resetTurnstile()
+    } finally {
       setLoadingEmail(false)
     }
   }
@@ -346,6 +454,7 @@ function LoginFormContent() {
                 disabled={isBusy}
                 onClick={() => {
                   setError(null)
+                  setLoadingEmail(false)
                   setMode('email')
                 }}
                 className="flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-xl bg-[var(--accent)] px-4 py-3 text-sm font-semibold text-[var(--accent-fg)] shadow-lg shadow-[var(--accent)]/20 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--accent-hover)] hover:shadow-xl hover:shadow-[var(--accent)]/30 active:translate-y-0 active:scale-[0.99] disabled:opacity-60 cursor-pointer"
@@ -374,6 +483,7 @@ function LoginFormContent() {
                   disabled={isBusy}
                   onClick={() => {
                     setError(null)
+                    setLoadingEmail(false)
                     setMode('options')
                   }}
                   className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-2.5 py-1 font-mono text-xs text-[var(--fg-muted)] transition hover:bg-[var(--bg-subtle)] hover:text-[var(--accent)] disabled:opacity-50 cursor-pointer"
@@ -433,6 +543,16 @@ function LoginFormContent() {
                 </div>
               </div>
 
+              <div className="overflow-x-auto pt-1">
+                {turnstileSiteKey ? (
+                  <div ref={widgetContainerRef} className="min-h-[65px]" />
+                ) : (
+                  <p className="text-xs text-[var(--danger)]">
+                    NEXT_PUBLIC_TURNSTILE_SITE_KEY não configurada no .env.local.
+                  </p>
+                )}
+              </div>
+
               <button
                 type="submit"
                 disabled={isBusy}
@@ -489,7 +609,6 @@ export default function LoginPage() {
       onMouseMove={handleMouseMove}
       className="relative flex-1 flex items-center justify-center overflow-hidden px-4 py-8 sm:px-8 sm:py-12"
     >
-      {/* Spotlight que acompanha o cursor */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 transition-opacity duration-300"
@@ -498,7 +617,6 @@ export default function LoginPage() {
         }}
       />
 
-      {/* Aurora e brilhos de fundo */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-36 left-1/2 h-[26rem] w-[48rem] -translate-x-1/2 rounded-full bg-[var(--accent)]/15 blur-3xl animate-pulse"
