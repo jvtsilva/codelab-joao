@@ -58,6 +58,19 @@ function CadastroFormContent() {
   const widgetIdRef = useRef<string | null>(null)
 
   useEffect(() => {
+    setLoadingEmail(false)
+    setLoadingGoogle(false)
+
+    const handlePageShow = () => {
+      setLoadingEmail(false)
+      setLoadingGoogle(false)
+    }
+
+    window.addEventListener('pageshow', handlePageShow)
+    return () => window.removeEventListener('pageshow', handlePageShow)
+  }, [])
+
+  useEffect(() => {
     let active = true
 
     async function checkExistingSession() {
@@ -184,6 +197,7 @@ function CadastroFormContent() {
 
   async function handleEmailSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    if (loadingEmail) return
     setError(null)
 
     const trimmedName = fullName.trim()
@@ -235,7 +249,6 @@ function CadastroFormContent() {
       if (!response.ok) {
         setError(data.error || 'Não foi possível criar sua conta.')
         resetTurnstile()
-        setLoadingEmail(false)
         return
       }
 
@@ -245,16 +258,21 @@ function CadastroFormContent() {
         password,
       })
 
+      setPassword('')
+      setConfirmPassword('')
+      setTurnstileToken('')
+
       if (signInError) {
-        router.push('/login?cadastro=ok')
+        router.replace('/login?cadastro=ok')
         return
       }
 
-      router.push(nextPath)
+      router.replace(nextPath)
       router.refresh()
     } catch {
       setError('Erro de conexão ao tentar cadastrar. Tente novamente.')
       resetTurnstile()
+    } finally {
       setLoadingEmail(false)
     }
   }
@@ -276,7 +294,6 @@ function CadastroFormContent() {
 
   return (
     <div className="grid w-full max-w-md lg:max-w-5xl items-center gap-6 lg:grid-cols-12 lg:gap-8">
-      {/* Arte / Estúdio de Código: oculto no celular, visível apenas em telas maiores (lg+) */}
       <div className="hidden lg:block lg:col-span-6 space-y-4">
         <div className="group relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)]/85 shadow-xl backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--accent)]/60">
           <div
@@ -378,7 +395,6 @@ function CadastroFormContent() {
         </div>
       </div>
 
-      {/* Card principal de cadastro */}
       <div className="lg:col-span-6 relative group/card">
         <div
           aria-hidden="true"
@@ -460,6 +476,7 @@ function CadastroFormContent() {
                 disabled={isBusy}
                 onClick={() => {
                   setError(null)
+                  setLoadingEmail(false)
                   setMode('email')
                 }}
                 className="flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-xl bg-[var(--accent)] px-4 py-3 text-sm font-semibold text-[var(--accent-fg)] shadow-lg shadow-[var(--accent)]/20 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--accent-hover)] hover:shadow-xl hover:shadow-[var(--accent)]/30 active:translate-y-0 active:scale-[0.99] disabled:opacity-60 cursor-pointer"
@@ -506,6 +523,7 @@ function CadastroFormContent() {
                   disabled={isBusy}
                   onClick={() => {
                     setError(null)
+                    setLoadingEmail(false)
                     setMode('options')
                   }}
                   className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-2.5 py-1 font-mono text-xs text-[var(--fg-muted)] transition hover:bg-[var(--bg-subtle)] hover:text-[var(--accent)] disabled:opacity-50 cursor-pointer"
@@ -735,7 +753,6 @@ export default function CadastroPage() {
       onMouseMove={handleMouseMove}
       className="relative flex-1 flex items-center justify-center overflow-hidden px-4 py-8 sm:px-8 sm:py-12"
     >
-      {/* Spotlight que acompanha o cursor */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 transition-opacity duration-300"
@@ -744,7 +761,6 @@ export default function CadastroPage() {
         }}
       />
 
-      {/* Aurora, grade e vinheta */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-36 left-1/2 h-[26rem] w-[48rem] -translate-x-1/2 rounded-full bg-[var(--accent)]/15 blur-3xl animate-pulse"
