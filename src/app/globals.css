@@ -39,6 +39,8 @@
 @layer base {
   html,
   body {
+    max-width: 100%;
+    overflow-x: hidden;
     background-color: var(--bg);
     color: var(--fg);
     font-family: var(--font-sans), Arial, Helvetica, sans-serif;
@@ -56,6 +58,23 @@
     transition-timing-function: ease-out !important;
   }
 
+  input,
+  textarea,
+  select {
+    color-scheme: inherit;
+  }
+
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  input:-webkit-autofill:active {
+    -webkit-text-fill-color: var(--fg) !important;
+    -webkit-box-shadow: 0 0 0 1000px var(--bg) inset !important;
+    box-shadow: 0 0 0 1000px var(--bg) inset !important;
+    caret-color: var(--fg);
+    transition: background-color 9999s ease-out 0s;
+  }
+
   html[data-theme="light"] button.bg-white,
   html[data-theme="light"] a.bg-white {
     background-color: var(--bg-elevated);
@@ -68,15 +87,6 @@
   *::before,
   *::after {
     box-sizing: border-box;
-  }
-
-  html,
-  body {
-    max-width: 100%;
-    overflow-x: hidden;
-    background-color: var(--bg);
-    color: var(--fg);
-    font-family: var(--font-sans), Arial, Helvetica, sans-serif;
   }
 
   img,

@@ -83,11 +83,75 @@ export const JS_CHALLENGES: JsChallenge[] = [
       { label: 'Palavra simples', args: ['javascript'], expected: 3 },
       { label: 'Texto com maiúsculas e espaços', args: ['Codelab Joao'], expected: 6 },
       { label: 'Sem vogais', args: ['bcdfg'], expected: 0 },
+      { label: 'Texto vazio', args: [''], expected: 0 },
+    ],
+  },
+  {
+    slug: 'calcular-media',
+    number: 4,
+    title: 'Média de Notas',
+    difficulty: 'Iniciante',
+    topic: 'Acumulação e Divisão',
+    summary: 'Calcule a média aritmética de uma lista de notas.',
+    statement:
+      'Implemente a função `calcularMedia(notas)` que recebe um array de números e retorna a média deles. Se o array estiver vazio, retorne `0`.',
+    functionName: 'calcularMedia',
+    starterCode: `function calcularMedia(notas) {
+  // Escreva sua lógica aqui
+}
+`,
+    hint: 'Some todos os valores com um laço e divida pelo tamanho do array (`notas.length`), verificando antes se `notas.length === 0`.',
+    testCases: [
+      { label: 'Três notas inteiras', args: [[8, 7, 9]], expected: 8 },
+      { label: 'Notas com decimais', args: [[6, 8]], expected: 7 },
+      { label: 'Array vazio', args: [[]], expected: 0 },
+    ],
+  },
+  {
+    slug: 'contar-ocorrencias',
+    number: 5,
+    title: 'Contar Ocorrências na Lista',
+    difficulty: 'Iniciante',
+    topic: 'Arrays e Comparação',
+    summary: 'Descubra quantas vezes um valor específico aparece em um array.',
+    statement:
+      'Implemente a função `contarOcorrencias(itens, alvo)` que retorna quantas vezes `alvo` aparece exatamente (`===`) dentro de `itens`.',
+    functionName: 'contarOcorrencias',
+    starterCode: `function contarOcorrencias(itens, alvo) {
+  // Escreva sua lógica aqui
+}
+`,
+    hint: 'Crie um contador começando em `0` e incremente toda vez que `item === alvo`.',
+    testCases: [
+      { label: 'Valor repetido várias vezes', args: [['js', 'html', 'js', 'css', 'js'], 'js'], expected: 3 },
+      { label: 'Valor aparece uma vez', args: [[1, 2, 3, 4], 3], expected: 1 },
+      { label: 'Valor ausente', args: [['a', 'b'], 'z'], expected: 0 },
+    ],
+  },
+  {
+    slug: 'classificar-nota',
+    number: 6,
+    title: 'Classificador de Nota',
+    difficulty: 'Iniciante',
+    topic: 'Condicionais encadeadas',
+    summary: 'Converta uma nota numérica na situação do estudante.',
+    statement:
+      'Implemente a função `classificarNota(nota)` que retorna `"Aprovado"` se `nota >= 7`, `"Recuperação"` se `nota >= 5` (e menor que 7) e `"Reprovado"` se `nota < 5`.',
+    functionName: 'classificarNota',
+    starterCode: `function classificarNota(nota) {
+  // Escreva sua lógica aqui
+}
+`,
+    hint: 'Teste primeiro `nota >= 7`, depois `nota >= 5`, e por fim retorne `"Reprovado"`.',
+    testCases: [
+      { label: 'Nota de aprovação', args: [7], expected: 'Aprovado' },
+      { label: 'Nota de recuperação', args: [5.5], expected: 'Recuperação' },
+      { label: 'Nota baixa', args: [4], expected: 'Reprovado' },
     ],
   },
   {
     slug: 'somar-pares',
-    number: 4,
+    number: 7,
     title: 'Soma dos Números Pares',
     difficulty: 'Intermediário',
     topic: 'Filtro e Acumulação',
@@ -108,11 +172,11 @@ export const JS_CHALLENGES: JsChallenge[] = [
   },
   {
     slug: 'palindromo',
-    number: 5,
+    number: 8,
     title: 'Detector de Palíndromo',
     difficulty: 'Intermediário',
     topic: 'Manipulação de Strings',
-    summary: 'Verifique se uma palavra ou frase se lê igual de trás para frente.',
+    summary: 'Verifique se uma palavra se lê igual de trás para frente.',
     statement:
       'Implemente a função `ehPalindromo(palavra)` que retorna `true` se `palavra` for um palíndromo (ignorando letras maiúsculas e espaços nas extremidades) e `false` caso contrário.',
     functionName: 'ehPalindromo',
@@ -120,11 +184,109 @@ export const JS_CHALLENGES: JsChallenge[] = [
   // Escreva sua lógica aqui
 }
 `,
-    hint: 'Normalize com `.trim().toLowerCase()` e compare a string com ela invertida.',
+    hint: 'Normalize com `.trim().toLowerCase()` e compare a string com ela invertida (`split("").reverse().join("")`).',
     testCases: [
       { label: 'Palíndromo clássico', args: ['arara'], expected: true },
-      { label: 'Com letras maiúsculas', args: ['Ana'], expected: true },
+      { label: 'Com letras maiúsculas e espaços', args: ['  Ana  '], expected: true },
       { label: 'Não é palíndromo', args: ['codigo'], expected: false },
+    ],
+  },
+  {
+    slug: 'remover-duplicados',
+    number: 9,
+    title: 'Remover Valores Duplicados',
+    difficulty: 'Intermediário',
+    topic: 'Arrays e Inclusão',
+    summary: 'Retorne um novo array mantendo apenas a primeira ocorrência de cada item.',
+    statement:
+      'Implemente a função `removerDuplicados(itens)` que recebe um array e retorna um novo array sem elementos repetidos, preservando a ordem original.',
+    functionName: 'removerDuplicados',
+    starterCode: `function removerDuplicados(itens) {
+  // Escreva sua lógica aqui
+}
+`,
+    hint: 'Crie um array resultado vazio e só adicione um item com `.push(item)` se ele ainda não estiver lá (`.includes(item)`).',
+    testCases: [
+      { label: 'Lista com repetições', args: [[1, 2, 2, 3, 1, 4]], expected: [1, 2, 3, 4] },
+      { label: 'Strings repetidas', args: [['a', 'b', 'a']], expected: ['a', 'b'] },
+      { label: 'Array vazio', args: [[]], expected: [] },
+    ],
+  },
+  {
+    slug: 'inverter-array',
+    number: 10,
+    title: 'Inverter Lista Sem Mutar',
+    difficulty: 'Intermediário',
+    topic: 'Índices e Cópia Segura',
+    summary: 'Monte um novo array com os elementos na ordem inversa.',
+    statement:
+      'Implemente a função `inverterArray(itens)` que retorna um novo array com os elementos de `itens` na ordem inversa, sem alterar o array original.',
+    functionName: 'inverterArray',
+    starterCode: `function inverterArray(itens) {
+  // Escreva sua lógica aqui
+}
+`,
+    hint: 'Percorra de `itens.length - 1` até `0` e vá colocando cada elemento em um novo array.',
+    testCases: [
+      { label: 'Lista de números', args: [[1, 2, 3, 4]], expected: [4, 3, 2, 1] },
+      { label: 'Lista de palavras', args: [['inicio', 'meio', 'fim']], expected: ['fim', 'meio', 'inicio'] },
+      { label: 'Array vazio', args: [[]], expected: [] },
+    ],
+  },
+  {
+    slug: 'total-concluidos',
+    number: 11,
+    title: 'Somar XP de Aulas Concluídas',
+    difficulty: 'Intermediário',
+    topic: 'Arrays de Objetos',
+    summary: 'Filtre objetos por propriedade booleana e some um campo numérico.',
+    statement:
+      'Implemente a função `somarXpConcluido(aulas)` que recebe um array de objetos no formato `{ titulo, xp, concluida }` e retorna a soma de `xp` apenas das aulas com `concluida === true`.',
+    functionName: 'somarXpConcluido',
+    starterCode: `function somarXpConcluido(aulas) {
+  // Escreva sua lógica aqui
+}
+`,
+    hint: 'A cada item do array, verifique `if (aula.concluida)` antes de somar `aula.xp`.',
+    testCases: [
+      {
+        label: 'Aulas mistas',
+        args: [
+          [
+            { titulo: 'Variáveis', xp: 50, concluida: true },
+            { titulo: 'Loops', xp: 80, concluida: false },
+            { titulo: 'Funções', xp: 70, concluida: true },
+          ],
+        ],
+        expected: 120,
+      },
+      {
+        label: 'Nenhuma concluída',
+        args: [[{ titulo: 'Lógica', xp: 40, concluida: false }]],
+        expected: 0,
+      },
+      { label: 'Lista vazia', args: [[]], expected: 0 },
+    ],
+  },
+  {
+    slug: 'contar-palavras',
+    number: 12,
+    title: 'Contador de Palavras',
+    difficulty: 'Intermediário',
+    topic: 'Strings e Limpeza de Entrada',
+    summary: 'Conte quantas palavras existem em uma frase ignorando espaços sobrando.',
+    statement:
+      'Implemente a função `contarPalavras(frase)` que retorna o número de palavras em `frase`, ignorando espaços extras no início, no fim ou entre palavras. Se `frase` estiver vazia ou só com espaços, retorne `0`.',
+    functionName: 'contarPalavras',
+    starterCode: `function contarPalavras(frase) {
+  // Escreva sua lógica aqui
+}
+`,
+    hint: 'Use `.trim()` primeiro; se ficar vazio (`""`), retorne `0`. Caso contrário, separe por um ou mais espaços com `.split(/\\s+/)`.',
+    testCases: [
+      { label: 'Frase normal', args: ['Aprender logica no terminal'], expected: 4 },
+      { label: 'Espaços extras nas pontas e no meio', args: ['  ola   mundo   js  '], expected: 3 },
+      { label: 'Apenas espaços', args: ['    '], expected: 0 },
     ],
   },
 ]
