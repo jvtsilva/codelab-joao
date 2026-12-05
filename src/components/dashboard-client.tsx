@@ -11,6 +11,31 @@ import { JS_CHALLENGES } from '@/data/challenges'
 const LESSONS_STORAGE_KEY = 'codelab_joao_aulas_concluidas_v1'
 const CHALLENGES_STORAGE_KEY = 'codelab_joao_desafios_concluidos_v1'
 
+function readLocalCompletedLessons(): string[] {
+  if (typeof window === 'undefined') return []
+  try {
+    const raw = window.localStorage.getItem(LESSONS_STORAGE_KEY)
+    if (!raw) return []
+    const parsed = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return []
+    return parsed.filter((item): item is string => typeof item === 'string')
+  } catch {
+    return []
+  }
+}
+
+function writeLocalCompletedLessons(lessonIds: string[]): void {
+  if (typeof window === 'undefined') return
+  try {
+    window.localStorage.setItem(
+      LESSONS_STORAGE_KEY,
+      JSON.stringify(Array.from(new Set(lessonIds)))
+    )
+  } catch {
+    // Ignora erro de acesso ao localStorage
+  }
+}
+
 export function DashboardClient({ initialUser = null }: { initialUser?: User | null }) {
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -19,6 +44,7 @@ export function DashboardClient({ initialUser = null }: { initialUser?: User | n
   const spotlightRef = useRef<HTMLDivElement | null>(null)
   const [user, setUser] = useState<User | null>(initialUser)
   const [checkedAuth, setCheckedAuth] = useState(Boolean(initialUser))
+  const [completedLessonIds, setCompletedLessonIds] = useState<string[]>([])
 
   // Estado de troca de senha
   const [newPassword, setNewPassword] = useState('')
@@ -36,8 +62,10 @@ export function DashboardClient({ initialUser = null }: { initialUser?: User | n
 
   useEffect(() => {
     let active = true
+    const localIds = readLocalCompletedLessons()
+    setCompletedLessonIds(localIds)
 
-    async function syncUser() {
+    async function syncUserAndProgress() {
       try {
         const supabase = createClient()
         const {
@@ -46,31 +74,50 @@ export function DashboardClient({ initialUser = null }: { initialUser?: User | n
 
         if (!active) return
 
-        if (session?.user) {
-          setUser((prev) => prev ?? session.user)
+        let resolvedUser: User | null = session?.user ?? null
+
+        if (resolvedUser) {
+          setUser((prev) => prev ?? resolvedUser)
           setCheckedAuth(true)
-          return
-        }
+        } else {
+          const {
+            data: { user: currentUser },
+          } = await supabase.auth.getUser()
 
-        const {
-          data: { user: currentUser },
-        } = await supabase.auth.getUser()
+          if (!active) return
 
-        if (!active) return
-
-        if (!currentUser) {
-          if (!initialUser) {
-            setUser(null)
-            setCheckedAuth(true)
-            router.replace('/login?next=%2Fdashboard')
-          } else {
-            setCheckedAuth(true)
+          if (!currentUser) {
+            if (!initialUser) {
+              setUser(null)
+              setCheckedAuth(true)
+              router.replace('/login?next=%2Fdashboard')
+            } else {
+              setCheckedAuth(true)
+            }
+            return
           }
-          return
+
+          resolvedUser = currentUser
+          setUser(currentUser)
+          setCheckedAuth(true)
         }
 
-        setUser(currentUser)
-        setCheckedAuth(true)
+        if (!resolvedUser) return
+
+        const { data, error } = await supabase
+          .from('user_progress')
+          .select('lesson_id')
+          .eq('user_id', resolvedUser.id)
+
+        if (!active || error || !Array.isArray(data)) return
+
+        const remoteIds = data
+          .map((row) => row.lesson_id)
+          .filter((id): id is string => typeof id === 'string')
+
+        const merged = Array.from(new Set([...localIds, ...remoteIds]))
+        setCompletedLessonIds(merged)
+        writeLocalCompletedLessons(merged)
       } catch {
         if (active) {
           setCheckedAuth(true)
@@ -81,7 +128,7 @@ export function DashboardClient({ initialUser = null }: { initialUser?: User | n
       }
     }
 
-    void syncUser()
+    void syncUserAndProgress()
 
     return () => {
       active = false
@@ -205,6 +252,18 @@ export function DashboardClient({ initialUser = null }: { initialUser?: User | n
     (user.user_metadata?.avatar_url as string | undefined) ||
     (user.user_metadata?.picture as string | undefined)
 
+  const completedSet = new Set(completedLessonIds)
+  const completedLessonsCount = LESSONS.filter(
+    (item) => completedSet.has(item.id) || completedSet.has(item.slug)
+  ).length
+  const totalLessonsCount = LESSONS.length
+  const completionPercent =
+    totalLessonsCount > 0 ? Math.round((completedLessonsCount / totalLessonsCount) * 100) : 0
+  const nextPendingLesson =
+    LESSONS.find((item) => !completedSet.has(item.id) && !completedSet.has(item.slug)) ??
+    LESSONS[0] ??
+    null
+
   return (
     <div onMouseMove={handleMouseMove} className="relative min-w-0">
       {/* Spotlight que acompanha o cursor sem re-renderizar o componente */}
@@ -268,18 +327,53 @@ export function DashboardClient({ initialUser = null }: { initialUser?: User | n
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
+              {nextPendingLesson && (
+                <Link
+                  href={`/aulas/${nextPendingLesson.slug}`}
+                  className="inline-flex min-h-[42px] items-center justify-center rounded-xl bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--accent-fg)] hover:bg-[var(--accent-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                >
+                  {completedLessonsCount > 0 ? 'Continuar aula' : 'Começar aula'}
+                </Link>
+              )}
               <Link
                 href="/aulas"
                 className="inline-flex min-h-[42px] items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 py-2 text-sm font-medium text-[var(--fg)] hover:border-[var(--accent)] hover:bg-[var(--bg-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
               >
-                Ir para aulas ({LESSONS.length})
+                Ver aulas ({totalLessonsCount})
               </Link>
               <Link
                 href="/desafios"
-                className="inline-flex min-h-[42px] items-center justify-center rounded-xl bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--accent-fg)] hover:bg-[var(--accent-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                className="inline-flex min-h-[42px] items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 py-2 text-sm font-medium text-[var(--fg)] hover:border-[var(--accent)] hover:bg-[var(--bg-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
               >
-                Resolver desafios ({JS_CHALLENGES.length})
+                Desafios ({JS_CHALLENGES.length})
               </Link>
+            </div>
+          </div>
+
+          {/* Progresso das aulas */}
+          <div className="mt-6 border-t border-[var(--border)] pt-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+              <span className="font-medium text-[var(--fg)]">
+                Aulas concluídas:{' '}
+                <strong className="font-mono text-[var(--accent)]">
+                  {completedLessonsCount} / {totalLessonsCount}
+                </strong>
+              </span>
+              <span className="font-mono text-[var(--fg-muted)]">{completionPercent}%</span>
+            </div>
+
+            <div
+              role="progressbar"
+              aria-valuenow={completionPercent}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label="Progresso de aulas concluídas"
+              className="mt-2.5 h-2.5 w-full overflow-hidden rounded-full border border-[var(--border)] bg-[var(--bg)]"
+            >
+              <div
+                className="h-full rounded-full bg-[var(--accent)] motion-safe:transition-[width] motion-safe:duration-200"
+                style={{ width: `${completionPercent}%` }}
+              />
             </div>
           </div>
         </div>
