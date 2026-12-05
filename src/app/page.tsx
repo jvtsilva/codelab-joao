@@ -152,7 +152,7 @@ export default function HomePage() {
 
       <footer className="relative z-20 mt-auto w-full border-t border-[var(--border)] bg-[var(--bg-elevated)]">
         <div className="mx-auto flex w-full max-w-5xl flex-col items-center justify-between gap-4 px-4 py-5 text-xs text-[var(--fg-muted)] sm:flex-row sm:px-8">
-          <p className="font-mono">Feito com amor - Codelab João</p>
+          <p className="font-mono">Projeto - Codelab João</p>
 
           <div className="flex flex-wrap items-center justify-center gap-6">
             <Link
