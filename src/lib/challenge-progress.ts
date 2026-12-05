@@ -2,17 +2,6 @@ import { createClient } from '@/lib/supabase/client'
 
 export const CHALLENGES_STORAGE_KEY = 'codelab_joao_desafios_concluidos_v1'
 export const PROGRESS_UPDATED_EVENT = 'codelab-progress-updated'
-const CHALLENGE_PREFIX = 'challenge:'
-
-function toDbChallengeId(slug: string): string {
-  return `${CHALLENGE_PREFIX}${slug}`
-}
-
-function fromDbChallengeId(dbId: string): string | null {
-  return dbId.startsWith(CHALLENGE_PREFIX)
-    ? dbId.slice(CHALLENGE_PREFIX.length)
-    : null
-}
 
 export function readLocalCompletedChallenges(): string[] {
   if (typeof window === 'undefined') return []
@@ -45,33 +34,47 @@ export function writeLocalCompletedChallenges(slugs: string[]): void {
 export async function setChallengeCompletedInDb(
   slug: string,
   completed: boolean
-): Promise<void> {
+): Promise<{ saved: boolean; reason?: string }> {
   try {
     const supabase = createClient()
     const {
       data: { user },
+      error: userError,
     } = await supabase.auth.getUser()
 
-    if (!user) return
-
-    const dbChallengeId = toDbChallengeId(slug)
+    if (userError || !user) {
+      return { saved: false, reason: 'Usuário não autenticado.' }
+    }
 
     if (completed) {
-      await supabase
-        .from('user_progress')
+      const { error } = await supabase
+        .from('challenge_progress')
         .upsert(
-          { user_id: user.id, lesson_id: dbChallengeId },
-          { onConflict: 'user_id,lesson_id' }
+          { user_id: user.id, challenge_slug: slug },
+          { onConflict: 'user_id,challenge_slug' }
         )
-    } else {
-      await supabase
-        .from('user_progress')
-        .delete()
-        .eq('user_id', user.id)
-        .eq('lesson_id', dbChallengeId)
+
+      if (error) {
+        return { saved: false, reason: error.message }
+      }
+      return { saved: true }
     }
-  } catch {
-    // Mantém o estado local mesmo se houver falha de rede
+
+    const { error } = await supabase
+      .from('challenge_progress')
+      .delete()
+      .eq('user_id', user.id)
+      .eq('challenge_slug', slug)
+
+    if (error) {
+      return { saved: false, reason: error.message }
+    }
+    return { saved: true }
+  } catch (err) {
+    return {
+      saved: false,
+      reason: err instanceof Error ? err.message : 'Erro de rede ao salvar no banco.',
+    }
   }
 }
 
@@ -87,18 +90,15 @@ export async function syncCompletedChallengesWithDb(): Promise<string[]> {
     if (!user) return localSlugs
 
     const { data, error } = await supabase
-      .from('user_progress')
-      .select('lesson_id')
+      .from('challenge_progress')
+      .select('challenge_slug')
       .eq('user_id', user.id)
-      .like('lesson_id', `${CHALLENGE_PREFIX}%`)
 
     if (error || !Array.isArray(data)) return localSlugs
 
     const remoteSlugs = data
-      .map((row) =>
-        typeof row.lesson_id === 'string' ? fromDbChallengeId(row.lesson_id) : null
-      )
-      .filter((slug): slug is string => Boolean(slug))
+      .map((row) => row.challenge_slug)
+      .filter((slug): slug is string => typeof slug === 'string')
 
     const merged = Array.from(new Set([...localSlugs, ...remoteSlugs]))
     writeLocalCompletedChallenges(merged)
