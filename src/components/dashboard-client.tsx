@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import type { User } from '@supabase/supabase-js'
@@ -10,11 +10,12 @@ import { JS_CHALLENGES } from '@/data/challenges'
 
 const LESSONS_STORAGE_KEY = 'codelab_joao_aulas_concluidas_v1'
 const CHALLENGES_STORAGE_KEY = 'codelab_joao_desafios_concluidos_v1'
+const PROGRESS_UPDATED_EVENT = 'codelab-progress-updated'
 
-function readLocalCompletedLessons(): string[] {
+function readLocalIdList(storageKey: string): string[] {
   if (typeof window === 'undefined') return []
   try {
-    const raw = window.localStorage.getItem(LESSONS_STORAGE_KEY)
+    const raw = window.localStorage.getItem(storageKey)
     if (!raw) return []
     const parsed = JSON.parse(raw)
     if (!Array.isArray(parsed)) return []
@@ -45,6 +46,7 @@ export function DashboardClient({ initialUser = null }: { initialUser?: User | n
   const [user, setUser] = useState<User | null>(initialUser)
   const [checkedAuth, setCheckedAuth] = useState(Boolean(initialUser))
   const [completedLessonIds, setCompletedLessonIds] = useState<string[]>([])
+  const [completedChallengeIds, setCompletedChallengeIds] = useState<string[]>([])
 
   // Estado de troca de senha
   const [newPassword, setNewPassword] = useState('')
@@ -60,10 +62,17 @@ export function DashboardClient({ initialUser = null }: { initialUser?: User | n
   const [deleteLoading, setDeleteLoading] = useState(false)
   const [deleteFeedback, setDeleteFeedback] = useState<string | null>(null)
 
+  const refreshLocalProgress = useCallback(() => {
+    setCompletedLessonIds(readLocalIdList(LESSONS_STORAGE_KEY))
+    setCompletedChallengeIds(readLocalIdList(CHALLENGES_STORAGE_KEY))
+  }, [])
+
   useEffect(() => {
     let active = true
-    const localIds = readLocalCompletedLessons()
-    setCompletedLessonIds(localIds)
+    const localLessonIds = readLocalIdList(LESSONS_STORAGE_KEY)
+    const localChallengeIds = readLocalIdList(CHALLENGES_STORAGE_KEY)
+    setCompletedLessonIds(localLessonIds)
+    setCompletedChallengeIds(localChallengeIds)
 
     async function syncUserAndProgress() {
       try {
@@ -115,7 +124,7 @@ export function DashboardClient({ initialUser = null }: { initialUser?: User | n
           .map((row) => row.lesson_id)
           .filter((id): id is string => typeof id === 'string')
 
-        const merged = Array.from(new Set([...localIds, ...remoteIds]))
+        const merged = Array.from(new Set([...localLessonIds, ...remoteIds]))
         setCompletedLessonIds(merged)
         writeLocalCompletedLessons(merged)
       } catch {
@@ -128,12 +137,36 @@ export function DashboardClient({ initialUser = null }: { initialUser?: User | n
       }
     }
 
+    function handleFocusOrVisibility() {
+      if (document.visibilityState === 'visible') {
+        refreshLocalProgress()
+      }
+    }
+
+    function handleStorage(event: StorageEvent) {
+      if (
+        event.key === LESSONS_STORAGE_KEY ||
+        event.key === CHALLENGES_STORAGE_KEY ||
+        event.key === null
+      ) {
+        refreshLocalProgress()
+      }
+    }
+
     void syncUserAndProgress()
+    window.addEventListener('focus', refreshLocalProgress)
+    window.addEventListener(PROGRESS_UPDATED_EVENT, refreshLocalProgress)
+    document.addEventListener('visibilitychange', handleFocusOrVisibility)
+    window.addEventListener('storage', handleStorage)
 
     return () => {
       active = false
+      window.removeEventListener('focus', refreshLocalProgress)
+      window.removeEventListener(PROGRESS_UPDATED_EVENT, refreshLocalProgress)
+      document.removeEventListener('visibilitychange', handleFocusOrVisibility)
+      window.removeEventListener('storage', handleStorage)
     }
-  }, [initialUser, router])
+  }, [initialUser, refreshLocalProgress, router])
 
   function handleMouseMove(e: React.MouseEvent<HTMLDivElement>) {
     const el = spotlightRef.current
@@ -252,20 +285,32 @@ export function DashboardClient({ initialUser = null }: { initialUser?: User | n
     (user.user_metadata?.avatar_url as string | undefined) ||
     (user.user_metadata?.picture as string | undefined)
 
-  const completedSet = new Set(completedLessonIds)
+  const completedLessonsSet = new Set(completedLessonIds)
   const completedLessonsCount = LESSONS.filter(
-    (item) => completedSet.has(item.id) || completedSet.has(item.slug)
+    (item) => completedLessonsSet.has(item.id) || completedLessonsSet.has(item.slug)
   ).length
   const totalLessonsCount = LESSONS.length
-  const completionPercent =
+  const lessonsPercent =
     totalLessonsCount > 0 ? Math.round((completedLessonsCount / totalLessonsCount) * 100) : 0
   const nextPendingLesson =
-    LESSONS.find((item) => !completedSet.has(item.id) && !completedSet.has(item.slug)) ??
+    LESSONS.find(
+      (item) => !completedLessonsSet.has(item.id) && !completedLessonsSet.has(item.slug)
+    ) ??
     LESSONS[0] ??
     null
 
+  const completedChallengesSet = new Set(completedChallengeIds)
+  const completedChallengesCount = JS_CHALLENGES.filter((item) =>
+    completedChallengesSet.has(item.slug)
+  ).length
+  const totalChallengesCount = JS_CHALLENGES.length
+  const challengesPercent =
+    totalChallengesCount > 0
+      ? Math.round((completedChallengesCount / totalChallengesCount) * 100)
+      : 0
+
   return (
-    <div onMouseMove={handleMouseMove} className="relative min-w-0">
+    <div onMouseMove={handleMouseMove} className="relative min-w-0 overflow-x-clip">
       {/* Spotlight que acompanha o cursor sem re-renderizar o componente */}
       <div
         ref={spotlightRef}
@@ -345,35 +390,63 @@ export function DashboardClient({ initialUser = null }: { initialUser?: User | n
                 href="/desafios"
                 className="inline-flex min-h-[42px] items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 py-2 text-sm font-medium text-[var(--fg)] hover:border-[var(--accent)] hover:bg-[var(--bg-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
               >
-                Desafios ({JS_CHALLENGES.length})
+                Desafios ({totalChallengesCount})
               </Link>
             </div>
           </div>
 
-          {/* Progresso das aulas */}
-          <div className="mt-6 border-t border-[var(--border)] pt-5">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
-              <span className="font-medium text-[var(--fg)]">
-                Aulas concluídas:{' '}
-                <strong className="font-mono text-[var(--accent)]">
-                  {completedLessonsCount} / {totalLessonsCount}
-                </strong>
-              </span>
-              <span className="font-mono text-[var(--fg-muted)]">{completionPercent}%</span>
+          {/* Progresso de aulas e desafios */}
+          <div className="mt-6 grid gap-5 border-t border-[var(--border)] pt-5 md:grid-cols-2">
+            <div>
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+                <span className="font-medium text-[var(--fg)]">
+                  Aulas concluídas:{' '}
+                  <strong className="font-mono text-[var(--accent)]">
+                    {completedLessonsCount} / {totalLessonsCount}
+                  </strong>
+                </span>
+                <span className="font-mono text-[var(--fg-muted)]">{lessonsPercent}%</span>
+              </div>
+
+              <div
+                role="progressbar"
+                aria-valuenow={lessonsPercent}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label="Progresso de aulas concluídas"
+                className="mt-2.5 h-2.5 w-full overflow-hidden rounded-full border border-[var(--border)] bg-[var(--bg)]"
+              >
+                <div
+                  className="h-full rounded-full bg-[var(--accent)] motion-safe:transition-[width] motion-safe:duration-200"
+                  style={{ width: `${lessonsPercent}%` }}
+                />
+              </div>
             </div>
 
-            <div
-              role="progressbar"
-              aria-valuenow={completionPercent}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-label="Progresso de aulas concluídas"
-              className="mt-2.5 h-2.5 w-full overflow-hidden rounded-full border border-[var(--border)] bg-[var(--bg)]"
-            >
+            <div>
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+                <span className="font-medium text-[var(--fg)]">
+                  Desafios concluídos:{' '}
+                  <strong className="font-mono text-[var(--accent)]">
+                    {completedChallengesCount} / {totalChallengesCount}
+                  </strong>
+                </span>
+                <span className="font-mono text-[var(--fg-muted)]">{challengesPercent}%</span>
+              </div>
+
               <div
-                className="h-full rounded-full bg-[var(--accent)] motion-safe:transition-[width] motion-safe:duration-200"
-                style={{ width: `${completionPercent}%` }}
-              />
+                role="progressbar"
+                aria-valuenow={challengesPercent}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label="Progresso de desafios concluídos"
+                className="mt-2.5 h-2.5 w-full overflow-hidden rounded-full border border-[var(--border)] bg-[var(--bg)]"
+              >
+                <div
+                  className="h-full rounded-full bg-[var(--accent)] motion-safe:transition-[width] motion-safe:duration-200"
+                  style={{ width: `${challengesPercent}%` }}
+                />
+              </div>
             </div>
           </div>
         </div>

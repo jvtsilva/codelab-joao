@@ -6,11 +6,18 @@ import { usePathname } from 'next/navigation'
 import { HomeAuthActions } from '@/components/home-auth-actions'
 import { ThemeToggle } from '@/components/theme-toggle'
 
-export function SiteHeader() {
-  const pathname = usePathname()
+function SiteHeaderShell({
+  pathname,
+  isInteractive,
+}: {
+  pathname: string | null
+  isInteractive: boolean
+}) {
   const [menuOpen, setMenuOpen] = useState(false)
 
   useEffect(() => {
+    if (!isInteractive) return
+
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
         setMenuOpen(false)
@@ -31,7 +38,11 @@ export function SiteHeader() {
       window.removeEventListener('keydown', handleKeyDown)
       mediaQuery.removeEventListener('change', handleViewportChange)
     }
-  }, [])
+  }, [isInteractive])
+
+  useEffect(() => {
+    setMenuOpen(false)
+  }, [pathname])
 
   if (pathname === '/login' || pathname === '/cadastro') {
     return null
@@ -41,8 +52,10 @@ export function SiteHeader() {
     setMenuOpen(false)
   }
 
-  const isAulasActive = pathname === '/aulas' || pathname.startsWith('/aulas/')
-  const isDesafiosActive = pathname === '/desafios' || pathname.startsWith('/desafios/')
+  const isAulasActive =
+    pathname === '/aulas' || (pathname ? pathname.startsWith('/aulas/') : false)
+  const isDesafiosActive =
+    pathname === '/desafios' || (pathname ? pathname.startsWith('/desafios/') : false)
 
   const navItemBase =
     'rounded-xl px-3.5 py-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]'
@@ -191,6 +204,19 @@ export function SiteHeader() {
         </nav>
       )}
     </header>
+  )
+}
+
+function SiteHeaderDynamic() {
+  const pathname = usePathname()
+  return <SiteHeaderShell pathname={pathname} isInteractive />
+}
+
+export function SiteHeader() {
+  return (
+    <Suspense fallback={<SiteHeaderShell pathname={null} isInteractive={false} />}>
+      <SiteHeaderDynamic />
+    </Suspense>
   )
 }
 

@@ -20,13 +20,21 @@ export function HomeAuthActions({ variant }: HomeAuthActionsProps) {
     const supabase = createClient()
 
     async function checkSession() {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser()
+      try {
+        const {
+          data: { user },
+        } = await supabase.auth.getUser()
 
-      if (!active) return
-      setAuthenticated(Boolean(user))
-      setLoading(false)
+        if (!active) return
+        setAuthenticated(Boolean(user))
+      } catch {
+        if (!active) return
+        setAuthenticated(false)
+      } finally {
+        if (active) {
+          setLoading(false)
+        }
+      }
     }
 
     void checkSession()
@@ -47,12 +55,15 @@ export function HomeAuthActions({ variant }: HomeAuthActionsProps) {
 
   async function handleSignOut() {
     setSigningOut(true)
-    const supabase = createClient()
-    await supabase.auth.signOut()
-    setAuthenticated(false)
-    setSigningOut(false)
-    router.push('/')
-    router.refresh()
+    try {
+      const supabase = createClient()
+      await supabase.auth.signOut()
+    } finally {
+      setAuthenticated(false)
+      setSigningOut(false)
+      router.replace('/')
+      router.refresh()
+    }
   }
 
   if (loading) {
@@ -62,10 +73,10 @@ export function HomeAuthActions({ variant }: HomeAuthActionsProps) {
   if (variant === 'header') {
     if (authenticated) {
       return (
-        <div className="flex flex-col md:flex-row md:items-center gap-2">
+        <div className="flex flex-col gap-2 md:flex-row md:items-center">
           <Link
             href="/dashboard"
-            className="rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)] px-3.5 py-2 text-center text-xs font-semibold text-[var(--fg)] transition hover:border-[var(--accent)]"
+            className="inline-flex min-h-[38px] items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--bg-subtle)] px-3.5 py-2 text-center text-xs font-semibold text-[var(--fg)] hover:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           >
             Painel
           </Link>
@@ -73,7 +84,7 @@ export function HomeAuthActions({ variant }: HomeAuthActionsProps) {
             type="button"
             onClick={handleSignOut}
             disabled={signingOut}
-            className="rounded-lg border border-[var(--border)] px-3.5 py-2 text-center text-xs font-medium text-[var(--fg-muted)] transition hover:border-red-500/50 hover:text-red-500 disabled:opacity-50"
+            className="inline-flex min-h-[38px] items-center justify-center rounded-xl border border-[var(--border)] px-3.5 py-2 text-center text-xs font-medium text-[var(--fg-muted)] hover:border-rose-500/50 hover:text-rose-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] disabled:opacity-50 cursor-pointer"
           >
             {signingOut ? 'Saindo...' : 'Sair'}
           </button>
@@ -82,16 +93,16 @@ export function HomeAuthActions({ variant }: HomeAuthActionsProps) {
     }
 
     return (
-      <div className="flex flex-col md:flex-row md:items-center gap-2">
+      <div className="flex flex-col gap-2 md:flex-row md:items-center">
         <Link
           href="/login"
-          className="rounded-lg px-3.5 py-2 text-center text-xs font-medium text-[var(--fg-muted)] transition hover:text-[var(--fg)]"
+          className="inline-flex min-h-[38px] items-center justify-center rounded-xl px-3.5 py-2 text-center text-xs font-medium text-[var(--fg-muted)] hover:text-[var(--fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         >
           Entrar
         </Link>
         <Link
           href="/cadastro"
-          className="rounded-lg bg-[var(--accent)] px-3.5 py-2 text-center text-xs font-semibold text-[var(--accent-fg)] transition hover:bg-[var(--accent-hover)]"
+          className="inline-flex min-h-[38px] items-center justify-center rounded-xl bg-[var(--accent)] px-3.5 py-2 text-center text-xs font-semibold text-[var(--accent-fg)] hover:bg-[var(--accent-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         >
           Criar conta
         </Link>
@@ -104,7 +115,7 @@ export function HomeAuthActions({ variant }: HomeAuthActionsProps) {
     return (
       <Link
         href="/dashboard"
-        className="w-full sm:w-auto text-center rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] px-5 py-2.5 text-sm font-semibold text-[var(--fg)] transition hover:border-[var(--accent)]"
+        className="inline-flex w-full items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] px-5 py-2.5 text-center text-sm font-semibold text-[var(--fg)] hover:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:w-auto"
       >
         Ir para o painel →
       </Link>
@@ -114,7 +125,7 @@ export function HomeAuthActions({ variant }: HomeAuthActionsProps) {
   return (
     <Link
       href="/cadastro"
-      className="w-full sm:w-auto text-center rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] px-5 py-2.5 text-sm font-semibold text-[var(--fg)] transition hover:border-[var(--accent)]"
+      className="inline-flex w-full items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] px-5 py-2.5 text-center text-sm font-semibold text-[var(--fg)] hover:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:w-auto"
     >
       Criar conta grátis
     </Link>

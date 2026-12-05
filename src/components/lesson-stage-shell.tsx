@@ -1,29 +1,33 @@
 'use client'
 
-import { useState, type ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 
 export function LessonStageShell({ children }: { children: ReactNode }) {
-  const [spotlight, setSpotlight] = useState({ x: 50, y: 25 })
+  const spotlightRef = useRef<HTMLDivElement | null>(null)
 
   function handleMouseMove(e: React.MouseEvent<HTMLElement>) {
+    const el = spotlightRef.current
+    if (!el) return
     const rect = e.currentTarget.getBoundingClientRect()
     if (!rect.width || !rect.height) return
     const x = Math.round(((e.clientX - rect.left) / rect.width) * 100)
     const y = Math.round(((e.clientY - rect.top) / rect.height) * 100)
-    setSpotlight({ x, y })
+    el.style.background = `radial-gradient(620px circle at ${x}% ${y}%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 65%)`
   }
 
   return (
     <main
       onMouseMove={handleMouseMove}
-      className="relative flex-1 overflow-hidden px-4 py-8 sm:px-8 sm:py-12"
+      className="relative flex-1 overflow-x-clip px-4 py-8 sm:px-8 sm:py-12"
     >
-      {/* Spotlight que acompanha o cursor */}
+      {/* Spotlight que acompanha o cursor sem re-renderizar */}
       <div
+        ref={spotlightRef}
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 transition-opacity duration-300"
+        className="pointer-events-none fixed inset-0 motion-safe:transition-opacity motion-safe:duration-200"
         style={{
-          background: `radial-gradient(620px circle at ${spotlight.x}% ${spotlight.y}%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 65%)`,
+          background:
+            'radial-gradient(620px circle at 50% 25%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 65%)',
         }}
       />
 

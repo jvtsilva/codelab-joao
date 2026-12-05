@@ -1,7 +1,7 @@
 'use client'
 
 import { useParams } from 'next/navigation'
-import { getChallengeBySlug } from '@/data/challenges'
+import { JS_CHALLENGES, getChallengeBySlug } from '@/data/challenges'
 import { ChallengeRunner } from '@/components/challenge-runner'
 
 export function DesafioDetalheClient() {
@@ -17,5 +17,13 @@ export function DesafioDetalheClient() {
     )
   }
 
-  return <ChallengeRunner challenge={challenge} />
+  const currentIndex = JS_CHALLENGES.findIndex((item) => item.slug === challenge.slug)
+  const nextChallenge =
+    currentIndex >= 0 && currentIndex + 1 < JS_CHALLENGES.length
+      ? JS_CHALLENGES[currentIndex + 1]
+      : null
+
+  return <ChallengeRunner challenge={challenge} nextChallenge={nextChallenge} />
 }
+
+export default DesafioDetalheClient
