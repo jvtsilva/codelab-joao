@@ -26,9 +26,9 @@ const COMO_FUNCIONA = [
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen flex flex-col">
+    <>
       <LessonStageShell>
-        <div className="mx-auto flex w-full max-w-5xl flex-col justify-center gap-12 py-6 sm:py-10">
+        <div className="mx-auto w-full max-w-5xl space-y-12">
           <div className="grid w-full items-center gap-8 lg:grid-cols-12">
             {/* Coluna principal */}
             <div className="space-y-6 lg:col-span-7">
@@ -37,27 +37,27 @@ export default function HomePage() {
                 Lógica de programação e JavaScript do zero
               </span>
 
-              <h1 className="text-3xl sm:text-5xl font-bold tracking-tight leading-tight text-[var(--fg)]">
+              <h1 className="text-3xl font-bold leading-tight tracking-tight text-[var(--fg)] sm:text-5xl">
                 Aprenda programação escrevendo código de verdade.
               </h1>
 
-              <p className="max-w-2xl text-base sm:text-lg text-[var(--fg-muted)] leading-relaxed">
+              <p className="max-w-2xl text-base leading-relaxed text-[var(--fg-muted)] sm:text-lg">
                 O intuito do Codelab João é ensinar lógica de programação e JavaScript do zero no
                 terminal, sem pressa, com lições passo a passo, desafios práticos e acompanhamento
                 do seu progresso.
               </p>
 
-              <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 sm:gap-4 pt-2 min-h-[44px]">
+              <div className="flex min-h-[44px] flex-col gap-3 pt-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
                 <Link
                   href="/aulas"
-                  className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[var(--accent-fg)] shadow-lg shadow-[var(--accent)]/20 transition-transform duration-150 hover:-translate-y-0.5 hover:bg-[var(--accent-hover)]"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[var(--accent-fg)] shadow-lg shadow-[var(--accent)]/20 transition-transform duration-150 hover:-translate-y-0.5 hover:bg-[var(--accent-hover)] sm:w-auto"
                 >
                   Ver trilha de aulas →
                 </Link>
 
                 <Link
                   href="/desafios"
-                  className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] px-5 py-2.5 text-sm font-semibold text-[var(--fg)] transition-transform duration-150 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:bg-[var(--bg-subtle)]"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] px-5 py-2.5 text-sm font-semibold text-[var(--fg)] transition-transform duration-150 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:bg-[var(--bg-subtle)] sm:w-auto"
                 >
                   Praticar desafios
                 </Link>
@@ -69,10 +69,10 @@ export default function HomePage() {
             </div>
 
             {/* Janela de código ilustrativa */}
-            <div className="relative group/hero lg:col-span-5">
+            <div className="group/hero relative lg:col-span-5">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -inset-1 rounded-3xl bg-gradient-to-tr from-[var(--accent)]/35 via-[var(--accent)]/10 to-[var(--accent)]/25 blur-xl opacity-60"
+                className="pointer-events-none absolute -inset-1 rounded-3xl bg-gradient-to-tr from-[var(--accent)]/35 via-[var(--accent)]/10 to-[var(--accent)]/25 opacity-60 blur-xl"
               />
               <div className="relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] shadow-2xl">
                 <div className="flex items-center justify-between border-b border-[var(--border)] bg-[var(--bg-subtle)] px-4 py-3">
@@ -89,7 +89,7 @@ export default function HomePage() {
                   </span>
                 </div>
 
-                <div className="overflow-x-auto px-4 py-4 font-mono text-xs sm:text-[13px] leading-6">
+                <div className="overflow-x-auto px-4 py-4 font-mono text-xs leading-6 sm:text-[13px]">
                   <p className="text-[var(--fg-muted)]">
                     <span className="text-[var(--accent)]">const</span>{' '}
                     <span className="text-[var(--fg)]">nota</span> ={' '}
@@ -99,14 +99,14 @@ export default function HomePage() {
                     <span className="text-[var(--accent)]">if</span> (nota &gt;={' '}
                     <span className="text-amber-400">7</span>) {'{'}
                   </p>
-                  <p className="text-[var(--fg-muted)] pl-4">
+                  <p className="pl-4 text-[var(--fg-muted)]">
                     console.<span className="text-sky-400">log</span>(
                     <span className="text-emerald-400">&quot;Aprovado no terminal!&quot;</span>)
                   </p>
                   <p className="text-[var(--fg-muted)]">
                     {'}'} <span className="text-[var(--accent)]">else</span> {'{'}
                   </p>
-                  <p className="text-[var(--fg-muted)] pl-4">
+                  <p className="pl-4 text-[var(--fg-muted)]">
                     console.<span className="text-sky-400">log</span>(
                     <span className="text-emerald-400">&quot;Continue praticando&quot;</span>)
                   </p>
@@ -150,20 +150,26 @@ export default function HomePage() {
         </div>
       </LessonStageShell>
 
-      <footer className="relative z-10 border-t border-[var(--border)] bg-[var(--bg-elevated)]">
-        <div className="mx-auto flex w-full max-w-5xl flex-col sm:flex-row items-center justify-between gap-4 px-4 py-6 sm:px-8 text-xs text-[var(--fg-muted)]">
+      <footer className="relative z-20 mt-auto w-full border-t border-[var(--border)] bg-[var(--bg-elevated)]">
+        <div className="mx-auto flex w-full max-w-5xl flex-col items-center justify-between gap-4 px-4 py-5 text-xs text-[var(--fg-muted)] sm:flex-row sm:px-8">
           <p className="font-mono">Feito com amor - Codelab João</p>
 
           <div className="flex flex-wrap items-center justify-center gap-6">
-            <Link href="/privacidade" className="hover:text-[var(--fg)] hover:underline">
+            <Link
+              href="/privacidade"
+              className="transition-colors hover:text-[var(--fg)] hover:underline"
+            >
               Política de Privacidade
             </Link>
-            <Link href="/termos" className="hover:text-[var(--fg)] hover:underline">
+            <Link
+              href="/termos"
+              className="transition-colors hover:text-[var(--fg)] hover:underline"
+            >
               Termos de Uso
             </Link>
           </div>
         </div>
       </footer>
-    </div>
+    </>
   )
 }

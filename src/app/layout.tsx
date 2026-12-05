@@ -40,7 +40,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body
-        className={`${inter.variable} ${jetbrainsMono.variable} min-h-screen overflow-x-clip antialiased flex flex-col`}
+        className={`${inter.variable} ${jetbrainsMono.variable} flex min-h-dvh flex-col overflow-x-clip antialiased`}
       >
         <SiteHeader />
         <div className="flex min-w-0 flex-1 flex-col">{children}</div>

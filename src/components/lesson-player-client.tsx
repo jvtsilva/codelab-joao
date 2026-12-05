@@ -262,57 +262,41 @@ export function LessonPlayerClient({ lesson }: LessonPlayerClientProps) {
       {/* Rodapé de navegação entre aulas */}
       <nav
         aria-label="Navegação entre aulas"
-        className="grid gap-3 border-t border-[var(--border)] pt-5 sm:grid-cols-2"
+        className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-5"
       >
         {previousLesson ? (
           <Link
             href={`/aulas/${previousLesson.slug}`}
-            className="group flex min-w-0 flex-col justify-center rounded-2xl border border-[var(--border)] bg-[var(--bg)]/70 px-4 py-3 text-left motion-safe:transition-transform motion-safe:duration-150 motion-safe:hover:-translate-y-0.5 hover:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg)]/70 px-4 py-2 text-xs font-semibold text-[var(--fg)] motion-safe:transition-transform motion-safe:duration-150 motion-safe:hover:-translate-y-0.5 hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:text-sm"
           >
-            <span className="text-xs font-semibold text-[var(--fg-muted)] group-hover:text-[var(--accent)]">
-              ← Aula anterior
-            </span>
-            <span className="mt-0.5 truncate text-sm font-semibold text-[var(--fg)]">
-              {previousLesson.title}
-            </span>
+            <span aria-hidden="true">←</span>
+            <span>Aula anterior</span>
           </Link>
         ) : (
           <Link
             href="/aulas"
-            className="group flex min-w-0 flex-col justify-center rounded-2xl border border-[var(--border)] bg-[var(--bg)]/50 px-4 py-3 text-left hover:border-[var(--accent)]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg)]/50 px-4 py-2 text-xs font-semibold text-[var(--fg-muted)] hover:border-[var(--accent)]/60 hover:text-[var(--fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:text-sm"
           >
-            <span className="text-xs font-semibold text-[var(--fg-muted)] group-hover:text-[var(--accent)]">
-              ← Início da trilha
-            </span>
-            <span className="mt-0.5 truncate text-sm font-semibold text-[var(--fg)]">
-              Voltar para módulos e aulas
-            </span>
+            <span aria-hidden="true">←</span>
+            <span>Voltar para aulas</span>
           </Link>
         )}
 
         {nextLesson ? (
           <Link
             href={`/aulas/${nextLesson.slug}`}
-            className="group flex min-w-0 flex-col justify-center rounded-2xl border border-[var(--border)] bg-[var(--bg)]/70 px-4 py-3 text-right motion-safe:transition-transform motion-safe:duration-150 motion-safe:hover:-translate-y-0.5 hover:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            className="ml-auto inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg)]/70 px-4 py-2 text-xs font-semibold text-[var(--fg)] motion-safe:transition-transform motion-safe:duration-150 motion-safe:hover:-translate-y-0.5 hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:text-sm"
           >
-            <span className="text-xs font-semibold text-[var(--accent)]">
-              Próxima aula →
-            </span>
-            <span className="mt-0.5 truncate text-sm font-semibold text-[var(--fg)] group-hover:text-[var(--accent)]">
-              {nextLesson.title}
-            </span>
+            <span>Próxima aula</span>
+            <span aria-hidden="true">→</span>
           </Link>
         ) : (
           <Link
             href="/aulas"
-            className="group flex min-w-0 flex-col justify-center rounded-2xl border border-[var(--border)] bg-[var(--bg)]/50 px-4 py-3 text-right hover:border-[var(--accent)]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            className="ml-auto inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg)]/50 px-4 py-2 text-xs font-semibold text-[var(--accent)] hover:border-[var(--accent)]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:text-sm"
           >
-            <span className="text-xs font-semibold text-[var(--accent)]">
-              Concluir trilha →
-            </span>
-            <span className="mt-0.5 truncate text-sm font-semibold text-[var(--fg)]">
-              Voltar para módulos e aulas
-            </span>
+            <span>Voltar para aulas</span>
+            <span aria-hidden="true">→</span>
           </Link>
         )}
       </nav>
