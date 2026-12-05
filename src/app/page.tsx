@@ -152,7 +152,7 @@ export default function HomePage() {
 
       <footer className="relative z-10 border-t border-[var(--border)] bg-[var(--bg-elevated)]">
         <div className="mx-auto flex w-full max-w-5xl flex-col sm:flex-row items-center justify-between gap-4 px-4 py-6 sm:px-8 text-xs text-[var(--fg-muted)]">
-          <p className="font-mono">© 2026 Codelab João</p>
+          <p className="font-mono">Feito com amor - Codelab João</p>
 
           <div className="flex flex-wrap items-center justify-center gap-6">
             <Link href="/privacidade" className="hover:text-[var(--fg)] hover:underline">

@@ -44,15 +44,22 @@ export function SiteHeader() {
   const isAulasActive = pathname === '/aulas' || pathname.startsWith('/aulas/')
   const isDesafiosActive = pathname === '/desafios' || pathname.startsWith('/desafios/')
 
+  const navItemBase =
+    'rounded-xl px-3.5 py-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]'
+  const navItemActive =
+    'border border-[var(--accent)]/35 bg-[var(--accent)]/12 text-[var(--accent)]'
+  const navItemIdle =
+    'text-[var(--fg-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--fg)]'
+
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg-elevated)]/90 shadow-sm backdrop-blur-xl supports-[backdrop-filter]:bg-[var(--bg-elevated)]/80">
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3.5 sm:px-8">
+    <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg-elevated)]/95 shadow-xs">
+      <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
         <Link
           href="/"
           onClick={closeMenu}
-          className="group inline-flex min-h-[38px] items-center gap-2 rounded-xl px-2 font-mono text-sm font-bold tracking-tight text-[var(--fg)] transition hover:text-[var(--accent)]"
+          className="group inline-flex min-h-[38px] items-center gap-2 rounded-xl px-2 font-mono text-sm font-bold tracking-tight text-[var(--fg)] hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         >
-          <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg border border-[var(--accent)]/35 bg-[var(--accent)]/10 text-xs text-[var(--accent)] transition group-hover:border-[var(--accent)]">
+          <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg border border-[var(--accent)]/35 bg-[var(--accent)]/10 text-xs text-[var(--accent)] motion-safe:transition-transform motion-safe:duration-150 group-hover:border-[var(--accent)]">
             &gt;_
           </span>
           <span>
@@ -61,37 +68,31 @@ export function SiteHeader() {
         </Link>
 
         {/* Navegação Desktop */}
-        <nav aria-label="Menu principal" className="hidden md:flex items-center gap-2 text-sm">
+        <nav aria-label="Menu principal" className="hidden md:flex items-center gap-2">
           <Link
             href="/aulas"
             aria-current={isAulasActive ? 'page' : undefined}
-            className={`rounded-xl px-3.5 py-2 font-medium transition ${
-              isAulasActive
-                ? 'border border-[var(--accent)]/35 bg-[var(--accent)]/10 text-[var(--accent)]'
-                : 'text-[var(--fg-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--fg)]'
-            }`}
+            className={`${navItemBase} ${isAulasActive ? navItemActive : navItemIdle}`}
           >
             Aulas
           </Link>
           <Link
             href="/desafios"
             aria-current={isDesafiosActive ? 'page' : undefined}
-            className={`rounded-xl px-3.5 py-2 font-medium transition ${
-              isDesafiosActive
-                ? 'border border-[var(--accent)]/35 bg-[var(--accent)]/10 text-[var(--accent)]'
-                : 'text-[var(--fg-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--fg)]'
-            }`}
+            className={`${navItemBase} ${isDesafiosActive ? navItemActive : navItemIdle}`}
           >
             Desafios
           </Link>
 
           <div className="mx-1 h-5 w-px bg-[var(--border)]" aria-hidden="true" />
 
-          <ThemeToggle />
+          <div className="[&_button]:inline-flex [&_button]:min-h-[36px] [&_button]:items-center [&_button]:gap-1.5 [&_button]:rounded-xl [&_button]:border [&_button]:border-[var(--border)] [&_button]:bg-[var(--bg)] [&_button]:px-3 [&_button]:py-1.5 [&_button]:font-sans [&_button]:text-sm [&_button]:font-medium [&_button]:text-[var(--fg-muted)] [&_button]:hover:border-[var(--accent)] [&_button]:hover:bg-[var(--bg-subtle)] [&_button]:hover:text-[var(--fg)] [&_button]:focus-visible:outline-none [&_button]:focus-visible:ring-2 [&_button]:focus-visible:ring-[var(--accent)] [&_button]:cursor-pointer">
+            <ThemeToggle />
+          </div>
 
           <Suspense
             fallback={
-              <span className="px-2 font-mono text-xs text-[var(--fg-muted)]">Carregando...</span>
+              <span className="px-2 text-xs text-[var(--fg-muted)]">Carregando...</span>
             }
           >
             <HomeAuthActions variant="header" />
@@ -100,7 +101,9 @@ export function SiteHeader() {
 
         {/* Controles Mobile (Tema + Botão Menu) */}
         <div className="flex items-center gap-2 md:hidden">
-          <ThemeToggle />
+          <div className="[&_button]:inline-flex [&_button]:h-10 [&_button]:items-center [&_button]:gap-1.5 [&_button]:rounded-xl [&_button]:border [&_button]:border-[var(--border)] [&_button]:bg-[var(--bg)] [&_button]:px-3 [&_button]:font-sans [&_button]:text-xs [&_button]:font-medium [&_button]:text-[var(--fg-muted)] [&_button]:hover:border-[var(--accent)] [&_button]:hover:text-[var(--fg)] [&_button]:focus-visible:outline-none [&_button]:focus-visible:ring-2 [&_button]:focus-visible:ring-[var(--accent)] [&_button]:cursor-pointer">
+            <ThemeToggle />
+          </div>
 
           <button
             type="button"
@@ -108,7 +111,7 @@ export function SiteHeader() {
             aria-expanded={menuOpen}
             aria-controls="mobile-nav-menu"
             aria-label={menuOpen ? 'Fechar menu de navegação' : 'Abrir menu de navegação'}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--bg-subtle)] text-[var(--fg)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--bg-subtle)] text-[var(--fg)] hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] cursor-pointer"
           >
             {menuOpen ? (
               <svg
@@ -149,17 +152,15 @@ export function SiteHeader() {
         <nav
           id="mobile-nav-menu"
           aria-label="Menu principal mobile"
-          className="border-t border-[var(--border)] bg-[var(--bg-elevated)]/95 px-4 py-4 sm:px-8 backdrop-blur-xl md:hidden"
+          className="border-t border-[var(--border)] bg-[var(--bg-elevated)] px-4 py-4 sm:px-6 lg:px-8 md:hidden"
         >
-          <div className="mx-auto flex max-w-5xl flex-col gap-1.5 text-sm">
+          <div className="mx-auto flex w-full max-w-7xl flex-col gap-1.5">
             <Link
               href="/aulas"
               onClick={closeMenu}
               aria-current={isAulasActive ? 'page' : undefined}
-              className={`min-h-[42px] flex items-center rounded-xl px-3.5 py-2.5 font-medium transition ${
-                isAulasActive
-                  ? 'border border-[var(--accent)]/35 bg-[var(--accent)]/10 text-[var(--accent)]'
-                  : 'text-[var(--fg-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--fg)]'
+              className={`min-h-[42px] flex items-center ${navItemBase} ${
+                isAulasActive ? navItemActive : navItemIdle
               }`}
             >
               Aulas
@@ -168,10 +169,8 @@ export function SiteHeader() {
               href="/desafios"
               onClick={closeMenu}
               aria-current={isDesafiosActive ? 'page' : undefined}
-              className={`min-h-[42px] flex items-center rounded-xl px-3.5 py-2.5 font-medium transition ${
-                isDesafiosActive
-                  ? 'border border-[var(--accent)]/35 bg-[var(--accent)]/10 text-[var(--accent)]'
-                  : 'text-[var(--fg-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--fg)]'
+              className={`min-h-[42px] flex items-center ${navItemBase} ${
+                isDesafiosActive ? navItemActive : navItemIdle
               }`}
             >
               Desafios
@@ -180,7 +179,7 @@ export function SiteHeader() {
             <div className="mt-1.5 border-t border-[var(--border)] pt-3" onClick={closeMenu}>
               <Suspense
                 fallback={
-                  <span className="px-3 font-mono text-xs text-[var(--fg-muted)]">
+                  <span className="px-3 text-xs text-[var(--fg-muted)]">
                     Carregando...
                   </span>
                 }

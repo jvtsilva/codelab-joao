@@ -1,165 +1,139 @@
 'use client'
 
-import { useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
-import { LESSONS } from '@/lib/lessons'
-import { LessonPlayground } from '@/components/lesson-playground'
+import { LESSONS, type Lesson } from '@/lib/lessons'
 
-type LessonItem = (typeof LESSONS)[number]
+interface LessonPlayerClientProps {
+  lesson: Lesson
+}
 
-export function LessonPlayerClient({ lesson }: { lesson: LessonItem }) {
-  const playgroundRef = useRef<HTMLDivElement | null>(null)
+export function LessonPlayerClient({ lesson }: LessonPlayerClientProps) {
+  const sections = Array.isArray(lesson.sections) ? lesson.sections : []
 
-  const firstCode = useMemo(() => {
-    const found = lesson.sections.find((s) => Boolean(s.code?.trim()))
-    return found?.code
-  }, [lesson.sections])
-
-  const [playgroundCode, setPlaygroundCode] = useState<string | undefined>(firstCode)
-  const [playgroundTitle, setPlaygroundTitle] = useState<string>(
-    `Playground · ${lesson.title}`
-  )
-
-  const currentIndex = useMemo(
-    () => LESSONS.findIndex((item) => item.slug === lesson.slug),
-    [lesson.slug]
-  )
-
-  const prevLesson = currentIndex > 0 ? LESSONS[currentIndex - 1] : null
+  const currentIndex = LESSONS.findIndex((item) => item.slug === lesson.slug)
+  const previousLesson = currentIndex > 0 ? LESSONS[currentIndex - 1] : null
   const nextLesson =
     currentIndex >= 0 && currentIndex < LESSONS.length - 1
       ? LESSONS[currentIndex + 1]
       : null
 
-  function handleLoadInPlayground(code: string, sectionHeading: string, sectionNumber: number) {
-    setPlaygroundCode(code)
-    setPlaygroundTitle(`Seção ${String(sectionNumber).padStart(2, '0')} · ${sectionHeading}`)
-    playgroundRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
-  }
-
   return (
-    <article className="space-y-6">
-      {/* Barra superior estilo editor */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)]/80 px-4 py-3">
+    <article className="min-w-0 space-y-5 sm:space-y-6">
+      {/* Botão compacto para voltar às aulas */}
+      <div className="flex min-w-0 items-center">
         <Link
           href="/aulas"
-          className="inline-flex min-h-[36px] items-center gap-1.5 font-mono text-xs text-[var(--fg-muted)] transition hover:text-[var(--accent)]"
+          className="inline-flex min-h-[34px] w-fit items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg)]/70 px-3 py-1.5 text-xs font-semibold text-[var(--fg-muted)] hover:border-[var(--accent)]/60 hover:text-[var(--fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         >
-          <span>&larr;</span>
+          <span aria-hidden="true">←</span>
           <span>Voltar para aulas</span>
         </Link>
-
-        <div className="flex items-center gap-3 font-mono text-xs text-[var(--fg-muted)]">
-          <span>{lesson.module}</span>
-          {lesson.duration && (
-            <>
-              <span>&bull;</span>
-              <span className="text-[var(--accent)]">{lesson.duration}</span>
-            </>
-          )}
-        </div>
       </div>
 
-      {/* Cabeçalho da aula */}
-      <header className="space-y-2.5 border-b border-[var(--border)] pb-6">
-        <p className="font-mono text-xs text-[var(--accent)]">aulas/{lesson.slug}</p>
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--fg)]">
+      {/* Cabeçalho direto da aula */}
+      <header className="min-w-0 space-y-2 border-b border-[var(--border)] pb-4 sm:pb-5">
+        <h1 className="break-words text-xl font-bold tracking-tight text-[var(--fg)] sm:text-3xl">
           {lesson.title}
         </h1>
+
         {lesson.summary && (
-          <p className="text-sm sm:text-base leading-relaxed text-[var(--fg-muted)]">
+          <p className="max-w-3xl text-sm leading-relaxed text-[var(--fg-muted)] sm:text-base">
             {lesson.summary}
           </p>
         )}
       </header>
 
-      {/* Seções e códigos da aula */}
-      <div className="space-y-6">
-        {lesson.sections.map((section, index) => (
-          <section
-            key={`${section.heading}-${index}`}
-            className="space-y-3 rounded-2xl border border-[var(--border)] bg-[var(--bg)]/75 p-4 sm:p-6"
-          >
-            <h2 className="text-base sm:text-lg font-semibold text-[var(--fg)]">
-              {section.heading}
-            </h2>
-            <p className="text-sm sm:text-[15px] leading-7 text-[var(--fg-muted)] whitespace-pre-line">
-              {section.body}
-            </p>
+      {/* Corpo da aula */}
+      {sections.length > 0 ? (
+        <div className="min-w-0 space-y-4">
+          {sections.map((section, idx) => (
+            <section
+              key={`${lesson.slug}-section-${idx}`}
+              className="min-w-0 rounded-2xl border border-[var(--border)] bg-[var(--bg)]/60 p-4 sm:p-6 shadow-xs"
+            >
+              {section.heading && (
+                <h2 className="mb-3 min-w-0 break-words text-base font-semibold leading-snug tracking-tight text-[var(--fg)] sm:text-lg">
+                  {section.heading}
+                </h2>
+              )}
 
-            {section.code && (
-              <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] shadow-inner">
-                <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--bg-subtle)]/80 px-4 py-2">
-                  <div className="flex items-center gap-1.5" aria-hidden="true">
-                    <span className="h-2.5 w-2.5 rounded-full bg-rose-500/80" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
-                  </div>
+              {section.body && (
+                <p className="min-w-0 break-words text-sm leading-relaxed text-[var(--fg-muted)] sm:text-[15px]">
+                  {section.body}
+                </p>
+              )}
 
-                  <span className="font-mono text-xs text-[var(--fg-muted)]">
-                    secao-{String(index + 1).padStart(2, '0')}.js
-                  </span>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleLoadInPlayground(section.code!, section.heading, index + 1)
-                    }
-                    className="rounded-md border border-[var(--border)] bg-[var(--bg)] px-2 py-0.5 font-mono text-[10px] font-medium text-[var(--accent)] transition hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-fg)] cursor-pointer"
-                  >
-                    Testar &rarr;
-                  </button>
-                </div>
-
-                <pre className="overflow-x-auto p-4 font-mono text-xs sm:text-[13px] leading-6 text-[var(--fg)]">
+              {section.code && (
+                <pre className="mt-4 w-full max-w-full overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-3.5 font-mono text-xs leading-6 text-[var(--fg)] sm:p-4 sm:text-sm">
                   <code>{section.code}</code>
                 </pre>
-              </div>
-            )}
-          </section>
-        ))}
-      </div>
-
-      {/* Área prática para codar e testar na aula */}
-      <div ref={playgroundRef} className="space-y-2.5 pt-2">
-        <div className="flex items-center justify-between px-1">
-          <span className="font-mono text-xs uppercase tracking-wider text-[var(--accent)]">
-            &gt;_ laboratório prático
-          </span>
-          <span className="font-mono text-[11px] text-[var(--fg-muted)]">
-            edite e execute sem sair da aula
-          </span>
+              )}
+            </section>
+          ))}
         </div>
-        <LessonPlayground initialCode={playgroundCode} title={playgroundTitle} />
-      </div>
-
-      {/* Navegação entre aulas */}
-      {(prevLesson || nextLesson) && (
-        <nav
-          aria-label="Navegação entre aulas"
-          className="flex flex-col justify-between gap-3 border-t border-[var(--border)] pt-5 sm:flex-row sm:items-center"
-        >
-          {prevLesson ? (
-            <Link
-              href={`/aulas/${prevLesson.slug}`}
-              className="inline-flex min-h-[40px] items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] px-4 py-2 font-mono text-xs text-[var(--fg)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
-            >
-              &larr; Anterior: {prevLesson.title}
-            </Link>
-          ) : (
-            <span />
-          )}
-
-          {nextLesson && (
-            <Link
-              href={`/aulas/${nextLesson.slug}`}
-              className="inline-flex min-h-[40px] items-center justify-center rounded-xl bg-[var(--accent)] px-4 py-2 font-mono text-xs font-semibold text-[var(--accent-fg)] transition hover:bg-[var(--accent-hover)]"
-            >
-              Próxima: {nextLesson.title} &rarr;
-            </Link>
-          )}
-        </nav>
+      ) : (
+        <div className="min-w-0 rounded-2xl border border-[var(--border)] bg-[var(--bg)]/60 p-4 text-sm leading-relaxed text-[var(--fg-muted)] sm:p-5">
+          Conteúdo da aula disponível na trilha.
+        </div>
       )}
+
+      {/* Rodapé de navegação entre aulas */}
+      <nav
+        aria-label="Navegação entre aulas"
+        className="grid gap-3 border-t border-[var(--border)] pt-5 sm:grid-cols-2"
+      >
+        {previousLesson ? (
+          <Link
+            href={`/aulas/${previousLesson.slug}`}
+            className="group flex min-w-0 flex-col justify-center rounded-2xl border border-[var(--border)] bg-[var(--bg)]/70 px-4 py-3 text-left motion-safe:transition-transform motion-safe:duration-150 motion-safe:hover:-translate-y-0.5 hover:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+          >
+            <span className="text-xs font-semibold text-[var(--fg-muted)] group-hover:text-[var(--accent)]">
+              ← Aula anterior
+            </span>
+            <span className="mt-0.5 truncate text-sm font-semibold text-[var(--fg)]">
+              {previousLesson.title}
+            </span>
+          </Link>
+        ) : (
+          <Link
+            href="/aulas"
+            className="group flex min-w-0 flex-col justify-center rounded-2xl border border-[var(--border)] bg-[var(--bg)]/50 px-4 py-3 text-left hover:border-[var(--accent)]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+          >
+            <span className="text-xs font-semibold text-[var(--fg-muted)] group-hover:text-[var(--accent)]">
+              ← Início da trilha
+            </span>
+            <span className="mt-0.5 truncate text-sm font-semibold text-[var(--fg)]">
+              Voltar para módulos e aulas
+            </span>
+          </Link>
+        )}
+
+        {nextLesson ? (
+          <Link
+            href={`/aulas/${nextLesson.slug}`}
+            className="group flex min-w-0 flex-col justify-center rounded-2xl border border-[var(--border)] bg-[var(--bg)]/70 px-4 py-3 text-right motion-safe:transition-transform motion-safe:duration-150 motion-safe:hover:-translate-y-0.5 hover:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+          >
+            <span className="text-xs font-semibold text-[var(--accent)]">
+              Próxima aula →
+            </span>
+            <span className="mt-0.5 truncate text-sm font-semibold text-[var(--fg)] group-hover:text-[var(--accent)]">
+              {nextLesson.title}
+            </span>
+          </Link>
+        ) : (
+          <Link
+            href="/aulas"
+            className="group flex min-w-0 flex-col justify-center rounded-2xl border border-[var(--border)] bg-[var(--bg)]/50 px-4 py-3 text-right hover:border-[var(--accent)]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+          >
+            <span className="text-xs font-semibold text-[var(--accent)]">
+              Concluir trilha →
+            </span>
+            <span className="mt-0.5 truncate text-sm font-semibold text-[var(--fg)]">
+              Voltar para módulos e aulas
+            </span>
+          </Link>
+        )}
+      </nav>
     </article>
   )
 }

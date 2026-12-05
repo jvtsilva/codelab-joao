@@ -6,70 +6,39 @@ import { LessonStageShell } from '@/components/lesson-stage-shell'
 export default function AulasPage() {
   return (
     <LessonStageShell>
-      <div className="mx-auto w-full max-w-5xl space-y-6">
-        {/* Barra superior de rota e atalho */}
+      <div className="mx-auto w-full max-w-6xl space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="inline-flex items-center gap-2 rounded-full border border-[var(--accent)]/35 bg-[var(--accent)]/10 px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-[var(--accent)]">
             <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-            Codelab João &bull; Trilha de Aulas
+            Codelab João · Trilha de Aulas
           </span>
 
-          <div className="flex items-center gap-3 font-mono text-xs">
-            <span className="hidden sm:inline text-[var(--fg-muted)]">
-              codelab/<span className="text-[var(--fg)]">aulas</span>
-            </span>
-            <Link
-              href="/desafios"
-              className="rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-1.5 text-[var(--fg-muted)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
-            >
-              Ir para desafios &rarr;
-            </Link>
-          </div>
+          <Link
+            href="/desafios"
+            className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] px-3.5 py-1.5 text-xs font-semibold text-[var(--fg-muted)] motion-safe:transition-transform motion-safe:duration-150 motion-safe:hover:-translate-y-0.5 hover:border-[var(--accent)] hover:text-[var(--fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+          >
+            <span>Ir para desafios</span>
+            <span aria-hidden="true">→</span>
+          </Link>
         </div>
 
-        {/* Faixa de apresentação em dois blocos */}
-        <div className="grid gap-4 rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-5 sm:p-6 shadow-xl md:grid-cols-12 md:items-center">
-          <div className="space-y-1.5 md:col-span-8">
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--fg)]">
-              Módulos e Aulas
-            </h1>
-            <p className="text-sm text-[var(--fg-muted)] leading-relaxed">
-              Navegue pelos módulos na sequência ou escolha um tópico específico para estudar no
-              seu ritmo.
-            </p>
-          </div>
-
-          <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 py-3 font-mono text-xs text-[var(--fg-muted)] md:col-span-4">
-            <div className="flex items-center justify-between text-[11px]">
-              <span>trilha.index</span>
-              <span className="text-emerald-500">ativa</span>
-            </div>
-            <p className="mt-1.5 truncate text-[var(--fg)]">
-              <span className="text-[var(--accent)]">$</span> selecionar_modulo --ordem=trilha
-            </p>
-          </div>
+        <div className="space-y-1.5">
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--fg)] sm:text-3xl">
+            Módulos e Aulas
+          </h1>
+          <p className="text-sm text-[var(--fg-muted)] sm:text-base">
+            Escolha um módulo para abrir as aulas e avançar na trilha.
+          </p>
         </div>
 
-        {/* Área principal do catálogo */}
         <Suspense
           fallback={
-            <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6 sm:p-8 font-mono text-sm text-[var(--fg-muted)] shadow-xl">
-              <span className="inline-flex items-center gap-2.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-[var(--accent)]" />
-                <span>carregando trilha de aulas...</span>
-              </span>
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6 text-sm text-[var(--fg-muted)] shadow-xs">
+              Carregando trilha de aulas...
             </div>
           }
         >
-          <div className="relative group/catalog">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -inset-1 rounded-3xl bg-gradient-to-tr from-[var(--accent)]/30 via-[var(--accent)]/10 to-[var(--accent)]/25 blur-xl opacity-60"
-            />
-            <div className="relative rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-4 sm:p-7 shadow-2xl">
-              <LessonsCatalogClient />
-            </div>
-          </div>
+          <LessonsCatalogClient />
         </Suspense>
       </div>
     </LessonStageShell>
