@@ -1,166 +1,239 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
+import { createClient } from '@/lib/supabase/client'
 import { LESSONS, type Lesson } from '@/lib/lessons'
 
+const LESSONS_STORAGE_KEY = 'codelab_joao_aulas_concluidas_v1'
+
 interface ModuleGroup {
+  number: string
   moduleName: string
-  moduleSlug: string
-  index: number
-  lessons: Array<{
-    lesson: Lesson
-    globalNumber: number
-  }>
+  lessons: Lesson[]
 }
 
-function slugifyModule(value: string): string {
-  return (
-    value
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '') || 'modulo'
-  )
+function readLocalCompletedLessons(): string[] {
+  if (typeof window === 'undefined') return []
+  try {
+    const raw = window.localStorage.getItem(LESSONS_STORAGE_KEY)
+    if (!raw) return []
+    const parsed = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return []
+    return parsed.filter((item): item is string => typeof item === 'string')
+  } catch {
+    return []
+  }
+}
+
+function writeLocalCompletedLessons(lessonIds: string[]): void {
+  if (typeof window === 'undefined') return
+  try {
+    window.localStorage.setItem(LESSONS_STORAGE_KEY, JSON.stringify(Array.from(new Set(lessonIds))))
+  } catch {
+    // Ignora erro de acesso ao localStorage
+  }
+}
+
+function groupLessonsByModule(lessons: Lesson[]): ModuleGroup[] {
+  const map = new Map<string, Lesson[]>()
+
+  for (const lesson of lessons) {
+    const current = map.get(lesson.module) ?? []
+    current.push(lesson)
+    map.set(lesson.module, current)
+  }
+
+  return Array.from(map.entries()).map(([moduleName, moduleLessons], index) => {
+    const match = moduleName.match(/M[óo]dulo\s+(\d+)/i)
+    const numStr = match ? match[1].padStart(2, '0') : String(index + 1).padStart(2, '0')
+
+    return {
+      number: numStr,
+      moduleName,
+      lessons: moduleLessons,
+    }
+  })
 }
 
 export function LessonsCatalogClient() {
-  const moduleGroups = useMemo<ModuleGroup[]>(() => {
-    const map = new Map<string, ModuleGroup>()
+  const modules = useMemo(() => groupLessonsByModule(LESSONS), [])
+  const [completedIds, setCompletedIds] = useState<string[]>([])
 
-    LESSONS.forEach((lesson, idx) => {
-      const moduleName = lesson.module || 'Módulo Principal'
-      const existing = map.get(moduleName)
+  useEffect(() => {
+    let active = true
+    const localIds = readLocalCompletedLessons()
+    setCompletedIds(localIds)
 
-      if (existing) {
-        existing.lessons.push({ lesson, globalNumber: idx + 1 })
-      } else {
-        map.set(moduleName, {
-          moduleName,
-          moduleSlug: slugifyModule(moduleName),
-          index: map.size + 1,
-          lessons: [{ lesson, globalNumber: idx + 1 }],
-        })
+    async function syncProgress() {
+      try {
+        const supabase = createClient()
+        const {
+          data: { session },
+        } = await supabase.auth.getSession()
+
+        const currentUser = session?.user ?? null
+        if (!active || !currentUser) return
+
+        const { data, error } = await supabase
+          .from('user_progress')
+          .select('lesson_id')
+          .eq('user_id', currentUser.id)
+
+        if (!active || error || !Array.isArray(data)) return
+
+        const remoteIds = data
+          .map((row) => row.lesson_id)
+          .filter((id): id is string => typeof id === 'string')
+
+        const merged = Array.from(new Set([...localIds, ...remoteIds]))
+        setCompletedIds(merged)
+        writeLocalCompletedLessons(merged)
+      } catch {
+        // Mantém fallback local
       }
-    })
+    }
 
-    return Array.from(map.values())
+    void syncProgress()
+
+    return () => {
+      active = false
+    }
   }, [])
 
-  const [openModules, setOpenModules] = useState<Record<string, boolean>>({})
+  const completedSet = useMemo(() => new Set(completedIds), [completedIds])
 
-  function toggleModule(slug: string) {
-    setOpenModules((prev) => ({
-      ...prev,
-      [slug]: !(prev[slug] ?? false),
-    }))
-  }
-
-  if (moduleGroups.length === 0) {
-    return (
-      <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6 text-sm text-[var(--fg-muted)] shadow-xs">
-        Nenhuma aula disponível no momento.
-      </div>
-    )
+  function isLessonCompleted(lesson: Lesson): boolean {
+    return completedSet.has(lesson.id) || completedSet.has(lesson.slug)
   }
 
   return (
-    <div className="space-y-3.5">
-      {moduleGroups.map((group) => {
-        const isOpen = Boolean(openModules[group.moduleSlug])
+    <div className="grid gap-5 md:grid-cols-2">
+      {modules.map((mod) => {
+        const completedCount = mod.lessons.filter(isLessonCompleted).length
+        const totalCount = mod.lessons.length
+        const isModuleCompleted = totalCount > 0 && completedCount === totalCount
+        const percent = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0
 
         return (
           <section
-            key={group.moduleSlug}
-            id={group.moduleSlug}
-            style={{
-              borderColor: isOpen
-                ? 'color-mix(in srgb, var(--accent) 45%, var(--border))'
-                : undefined,
-            }}
-            className="scroll-mt-24 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] shadow-xs"
+            key={mod.moduleName}
+            style={
+              isModuleCompleted
+                ? {
+                    backgroundColor: 'rgba(34, 197, 94, 0.12)',
+                    borderColor: 'rgba(34, 197, 94, 0.65)',
+                  }
+                : undefined
+            }
+            className={`flex flex-col justify-between rounded-2xl border p-5 shadow-xs transition-colors ${
+              isModuleCompleted ? '' : 'border-[var(--border)] bg-[var(--bg-elevated)]'
+            }`}
           >
-            <button
-              type="button"
-              aria-expanded={isOpen}
-              onClick={() => toggleModule(group.moduleSlug)}
-              className={`group relative flex min-h-[60px] w-full items-center justify-between gap-4 px-4 py-4 text-left sm:px-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent)] cursor-pointer ${
-                isOpen
-                  ? 'bg-[var(--bg-subtle)]/75'
-                  : 'bg-[var(--bg-elevated)] hover:bg-[var(--bg-subtle)]/45'
-              }`}
-            >
-              <span
-                aria-hidden="true"
-                className={`absolute inset-y-0 left-0 w-1 ${
-                  isOpen
-                    ? 'bg-[var(--accent)]'
-                    : 'bg-transparent group-hover:bg-[var(--accent)]/40'
-                }`}
-              />
+            <div className="space-y-4">
+              {/* Cabeçalho do módulo */}
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <span
+                    style={
+                      isModuleCompleted
+                        ? {
+                            backgroundColor: 'rgba(34, 197, 94, 0.22)',
+                            borderColor: 'rgba(34, 197, 94, 0.7)',
+                            color: '#16a34a',
+                          }
+                        : undefined
+                    }
+                    className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border font-mono text-xs font-bold ${
+                      isModuleCompleted
+                        ? ''
+                        : 'border-[var(--border)] bg-[var(--bg)]/70 text-[var(--fg-muted)]'
+                    }`}
+                  >
+                    {isModuleCompleted ? '✓' : mod.number}
+                  </span>
 
-              <div className="flex min-w-0 items-center gap-3.5 sm:gap-4">
-                <span
-                  className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border font-mono text-xs font-bold ${
-                    isOpen
-                      ? 'border-[var(--accent)]/50 bg-[var(--accent)]/15 text-[var(--accent)]'
-                      : 'border-[var(--border)] bg-[var(--bg)] text-[var(--fg-muted)] group-hover:border-[var(--accent)]/35 group-hover:text-[var(--accent)]'
-                  }`}
-                >
-                  {String(group.index).padStart(2, '0')}
-                </span>
+                  <div>
+                    <h2
+                      style={isModuleCompleted ? { color: '#15803d' } : undefined}
+                      className="text-base font-bold leading-snug text-[var(--fg)]"
+                    >
+                      {mod.moduleName}
+                    </h2>
+                    <p className="font-mono text-xs text-[var(--fg-muted)]">
+                      {completedCount} de {totalCount} aulas ({percent}%)
+                    </p>
+                  </div>
+                </div>
 
-                <h2 className="text-sm font-semibold tracking-tight text-[var(--fg)] sm:text-base">
-                  {group.moduleName}
-                </h2>
+                {isModuleCompleted && (
+                  <span
+                    style={{
+                      backgroundColor: 'rgba(34, 197, 94, 0.2)',
+                      borderColor: 'rgba(34, 197, 94, 0.65)',
+                      color: '#15803d',
+                    }}
+                    className="shrink-0 rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-bold"
+                  >
+                    ✓ Módulo concluído
+                  </span>
+                )}
               </div>
 
-              <span
-                aria-hidden="true"
-                className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border font-mono text-xs font-semibold ${
-                  isOpen
-                    ? 'border-[var(--accent)]/45 bg-[var(--accent)]/15 text-[var(--accent)]'
-                    : 'border-[var(--border)] bg-[var(--bg)] text-[var(--fg-muted)] group-hover:text-[var(--fg)]'
-                }`}
-              >
-                {isOpen ? '−' : '+'}
-              </span>
-            </button>
+              {/* Barra de progresso do módulo */}
+              <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+                <div
+                  className="h-full rounded-full transition-all duration-300"
+                  style={{
+                    width: `${percent}%`,
+                    backgroundColor: isModuleCompleted ? '#22c55e' : 'var(--accent)',
+                  }}
+                />
+              </div>
 
-            <div
-              className={`grid motion-safe:transition-[grid-template-rows] motion-safe:duration-200 ease-out ${
-                isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
-              }`}
-            >
-              <div className="overflow-hidden">
-                <ol className="divide-y divide-[var(--border)]/75 border-t border-[var(--border)] bg-[var(--bg)]/55">
-                  {group.lessons.map(({ lesson, globalNumber }) => (
-                    <li
-                      key={lesson.id}
-                      className="group/item flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6 hover:bg-[var(--bg-subtle)]/40"
-                    >
-                      <div className="flex min-w-0 items-start gap-3.5 sm:items-center">
-                        <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] font-mono text-xs font-medium text-[var(--fg-muted)] group-hover/item:border-[var(--accent)]/50 group-hover/item:text-[var(--accent)]">
-                          {String(globalNumber).padStart(2, '0')}
-                        </span>
+              {/* Lista de aulas do módulo */}
+              <ul className="space-y-2 pt-1">
+                {mod.lessons.map((lesson) => {
+                  const completed = isLessonCompleted(lesson)
 
-                        <h3 className="text-sm font-medium leading-snug text-[var(--fg)] group-hover/item:text-[var(--accent)] sm:text-[15px]">
-                          {lesson.title}
-                        </h3>
-                      </div>
-
+                  return (
+                    <li key={lesson.id}>
                       <Link
                         href={`/aulas/${lesson.slug}`}
-                        className="inline-flex min-h-[36px] w-full shrink-0 items-center justify-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] px-4 py-1.5 text-xs font-semibold text-[var(--fg)] motion-safe:transition-transform motion-safe:duration-150 motion-safe:hover:-translate-y-0.5 hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:w-auto"
+                        style={
+                          completed
+                            ? {
+                                backgroundColor: 'rgba(34, 197, 94, 0.16)',
+                                borderColor: 'rgba(34, 197, 94, 0.6)',
+                              }
+                            : undefined
+                        }
+                        className={`flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-sm transition-colors ${
+                          completed
+                            ? ''
+                            : 'border-[var(--border)] bg-[var(--bg)]/65 hover:border-[var(--accent)]'
+                        }`}
                       >
-                        <span>Estudar</span>
-                        <span aria-hidden="true">→</span>
+                        <span
+                          style={completed ? { color: '#15803d' } : undefined}
+                          className="font-medium text-[var(--fg)]"
+                        >
+                          {lesson.title}
+                        </span>
+
+                        {completed && (
+                          <span
+                            style={{ color: '#15803d' }}
+                            className="shrink-0 font-mono text-xs font-semibold"
+                          >
+                            ✓ Concluída
+                          </span>
+                        )}
                       </Link>
                     </li>
-                  ))}
-                </ol>
-              </div>
+                  )
+                })}
+              </ul>
             </div>
           </section>
         )
