@@ -59,11 +59,13 @@ function groupLessonsByModule(lessons: Lesson[]): ModuleGroup[] {
 export function LessonsCatalogClient() {
   const modules = useMemo(() => groupLessonsByModule(LESSONS), [])
   const [completedIds, setCompletedIds] = useState<string[]>([])
+  const [isHydrated, setIsHydrated] = useState(false)
 
   useEffect(() => {
     let active = true
     const localIds = readLocalCompletedLessons()
     setCompletedIds(localIds)
+    setIsHydrated(true)
 
     async function syncProgress() {
       try {
@@ -104,11 +106,16 @@ export function LessonsCatalogClient() {
   const completedSet = useMemo(() => new Set(completedIds), [completedIds])
 
   function isLessonCompleted(lesson: Lesson): boolean {
+    if (!isHydrated) return false
     return completedSet.has(lesson.id) || completedSet.has(lesson.slug)
   }
 
   return (
-    <div className="grid gap-5 md:grid-cols-2">
+    <div
+      className={`grid gap-5 md:grid-cols-2 ${
+        isHydrated ? 'opacity-100' : 'opacity-0'
+      }`}
+    >
       {modules.map((mod) => {
         const completedCount = mod.lessons.filter(isLessonCompleted).length
         const totalCount = mod.lessons.length
@@ -126,7 +133,7 @@ export function LessonsCatalogClient() {
                   }
                 : undefined
             }
-            className={`flex flex-col justify-between rounded-2xl border p-5 shadow-xs transition-colors ${
+            className={`flex flex-col justify-between rounded-2xl border p-5 shadow-xs ${
               isModuleCompleted ? '' : 'border-[var(--border)] bg-[var(--bg-elevated)]'
             }`}
           >
@@ -183,7 +190,7 @@ export function LessonsCatalogClient() {
               {/* Barra de progresso do módulo */}
               <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
                 <div
-                  className="h-full rounded-full transition-all duration-300"
+                  className="h-full rounded-full"
                   style={{
                     width: `${percent}%`,
                     backgroundColor: isModuleCompleted ? '#22c55e' : 'var(--accent)',
@@ -208,7 +215,7 @@ export function LessonsCatalogClient() {
                               }
                             : undefined
                         }
-                        className={`flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-sm transition-colors ${
+                        className={`flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-sm ${
                           completed
                             ? ''
                             : 'border-[var(--border)] bg-[var(--bg)]/65 hover:border-[var(--accent)]'

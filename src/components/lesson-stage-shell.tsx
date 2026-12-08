@@ -24,7 +24,7 @@ export function LessonStageShell({ children }: { children: ReactNode }) {
       <div
         ref={spotlightRef}
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 motion-safe:transition-opacity motion-safe:duration-200"
+        className="pointer-events-none fixed inset-0"
         style={{
           background:
             'radial-gradient(620px circle at 50% 25%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 65%)',
