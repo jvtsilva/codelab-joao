@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { JS_CHALLENGES, getChallengeBySlug } from '@/data/challenges'
 import { ChallengeRunner } from '@/components/challenge-runner'
@@ -11,8 +12,15 @@ export function DesafioDetalheClient() {
 
   if (!challenge) {
     return (
-      <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6 text-sm text-[var(--fg-muted)]">
-        Desafio não encontrado.
+      <div className="mx-auto w-full max-w-4xl space-y-4 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6 text-sm text-[var(--fg-muted)]">
+        <p>Desafio não encontrado.</p>
+        <Link
+          href="/desafios"
+          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-1.5 text-xs font-semibold text-[var(--fg)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+        >
+          <span aria-hidden="true">←</span>
+          <span>Voltar para desafios</span>
+        </Link>
       </div>
     )
   }

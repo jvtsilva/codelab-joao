@@ -14,715 +14,522 @@ export interface Lesson {
   sections: LessonSection[]
 }
 
+const MODULO_UNICO = 'Módulo 01 · Fundamentos da Lógica de Programação'
+
 export const LESSONS: Lesson[] = [
-  // ==========================================
-  // MÓDULO 01 · BASE: PROGRAMAÇÃO, LÓGICA E JS (Aulas 01–04)
-  // ==========================================
   {
-    id: 'aula-01-o-que-e-programacao',
-    slug: 'o-que-e-programacao',
-    module: 'Módulo 01 · Base: Programação, Lógica e JS',
-    title: 'Aula 01 — O Que É Programação de Verdade?',
+    id: 'aula-01-o-que-e-algoritmo',
+    slug: 'o-que-e-algoritmo',
+    module: MODULO_UNICO,
+    title: 'Aula 01 — O Que É um Algoritmo?',
     summary:
-      'Entenda o que significa programar, por que o computador não adivinha intenções e como transformar uma ideia em passos claros.',
-    duration: '15 min',
+      'Entenda o que significa pensar de forma algorítmica, por que a ordem e a clareza importam e como o computador executa instruções.',
+    duration: '18 min',
     sections: [
       {
-        heading: '1. Programar É Escrever Passos Claros',
-        body: 'Programar não é decorar comandos difíceis: é explicar um passo a passo tão claro que o computador consiga executar sem precisar adivinhar o que você quis dizer.',
+        heading: '1. O Conceito na Vida Real',
+        body: 'Um algoritmo é uma sequência finita, clara e ordenada de passos para resolver um problema ou concluir uma tarefa. Quando você segue uma receita de café, monta um móvel pelo manual ou calcula quanto tempo falta para terminar uma corrida de 5 km, você está seguindo um algoritmo.',
       },
       {
-        heading: '2. O Computador Segue Ordens ao Pé da Letra',
-        body: 'Na conversa entre pessoas, muita coisa fica implícita. O computador não tem contexto: ele executa exatamente o que foi escrito, na ordem em que aparece.',
+        heading: '2. Por Que o Computador Precisa de Instruções Exatas?',
+        body: 'Seres humanos preenchem lacunas pelo contexto. Se alguém disser "faça um café", você sabe que precisa esquentar a água e colocar o pó no filtro. O computador não tem bom senso nem intuição: ele executa literalmente o que foi escrito, na ordem exata de cima para baixo. Todo bom algoritmo tem início, meio, fim e nenhuma instrução vaga.',
       },
       {
-        heading: '3. Código e Resultado Esperado no Terminal',
-        body: 'Salve como `aula-01.js` e rode `node aula-01.js` no terminal. Cada `console.log(...)` imprime uma linha na ordem.',
+        heading: '3. Exemplo Comentado no Terminal',
+        body: 'Crie um arquivo chamado `aula-01.js` e execute `node aula-01.js` no terminal. Observe como cada linha roda exatamente na sequência em que foi escrita.',
         code: `// Arquivo: aula-01.js
 // Execute no terminal com: node aula-01.js
 
-console.log("Passo 1: preparar o ambiente")
-console.log("Passo 2: ler as instrucoes com calma")
-console.log("Passo 3: ver o resultado na tela")
+// Cada console.log() representa um passo executado em ordem:
+console.log("1. Abrir o editor de codigo")
+console.log("2. Escrever as instrucoes na ordem certa")
+console.log("3. Salvar o arquivo aula-01.js")
+console.log("4. Rodar no terminal com Node.js")
 
-// Resultado esperado no terminal:
-// Passo 1: preparar o ambiente
-// Passo 2: ler as instrucoes com calma
-// Passo 3: ver o resultado na tela`,
+// Saida esperada no terminal:
+// 1. Abrir o editor de codigo
+// 2. Escrever as instrucoes na ordem certa
+// 3. Salvar o arquivo aula-01.js
+// 4. Rodar no terminal com Node.js`,
       },
       {
-        heading: '4. Faça Você Mesmo',
-        body: 'Adicione mais uma linha com `console.log(...)` escrevendo o que você quer construir no futuro e rode `node aula-01.js` de novo. Dica: mantenha o texto entre aspas.',
+        heading: '4. Teste de Mesa (O Que Acontece Linha por Linha)',
+        body: 'Ao rodar `node aula-01.js`, o Node lê a linha 4 e imprime o texto 1. Só depois de terminar a linha 4 ele passa para a linha 5, depois linha 6 e linha 7. Nenhuma linha pula a frente da outra sozinha.',
+      },
+      {
+        heading: '5. Erro Comum de Iniciante',
+        body: 'Inverter a ordem lógica dos passos (por exemplo, tentar mostrar um resultado antes de calcular) ou esquecer as aspas ao redor de textos no `console.log(...)`, fazendo o JavaScript achar que aquela palavra é um comando.',
+      },
+      {
+        heading: '6. Desafio Prático da Aula',
+        body: 'No arquivo `aula-01.js`, escreva um algoritmo de 4 passos mostrando a rotina para preparar uma bebida ou sair para treinar, usando um `console.log(...)` para cada passo, e rode no terminal.',
       },
     ],
   },
   {
-    id: 'aula-02-como-funciona-a-logica',
-    slug: 'como-funciona-a-logica',
-    module: 'Módulo 01 · Base: Programação, Lógica e JS',
-    title: 'Aula 02 — Como Funciona a Lógica de Programação',
+    id: 'aula-02-pseudocodigo',
+    slug: 'pseudocodigo',
+    module: MODULO_UNICO,
+    title: 'Aula 02 — Pseudocódigo: Planejando Antes de Codar',
     summary:
-      'Veja o ciclo de entrada, processamento e saída, como a ordem das linhas muda o resultado e como decisões funcionam.',
-    duration: '18 min',
+      'Aprenda a rascunhar a solução em português estruturado antes de escrever código real para evitar travar na sintaxe.',
+    duration: '20 min',
     sections: [
       {
-        heading: '1. Entrada, Processamento e Saída',
-        body: 'Quase toda lógica segue esse ciclo: você recebe um valor de entrada, aplica uma regra de processamento em cima dele e mostra uma saída.',
+        heading: '1. O Conceito na Vida Real',
+        body: 'Antes de construir uma casa, o engenheiro faz uma planta baixa. Antes de escrever código, o programador rascunha o **pseudocódigo**: uma descrição estruturada da lógica em português simples, focada apenas em resolver o problema sem brigar com símbolos da linguagem.',
       },
       {
-        heading: '2. A Ordem das Linhas Importa',
-        body: 'O JavaScript lê o arquivo de cima para baixo. Se você tentar exibir um resultado antes de calcular o valor, a lógica falha.',
+        heading: '2. Como Escrever um Bom Pseudocódigo',
+        body: 'Um pseudocódigo claro organiza o pensamento em três blocos: **Entradas** (o que eu preciso saber?), **Processamento** (que conta ou regra eu aplico?) e **Saída** (o que eu mostro no final?). Não existe uma única sintaxe oficial — o importante é qualquer pessoa ler e entender o fluxo.',
       },
       {
-        heading: '3. Lógica na Prática no Terminal',
-        body: 'Veja como um valor entra, é multiplicado e depois aparece no terminal junto com uma decisão simples.',
+        heading: '3. Do Pseudocódigo Para o JavaScript',
+        body: 'Veja como o planejamento em comentário vira código real em `aula-02.js`. Rode `node aula-02.js` no terminal.',
         code: `// Arquivo: aula-02.js
 // Execute no terminal com: node aula-02.js
 
-const valorInicial = 10
-const resultado = valorInicial * 2
-console.log("Saida:", resultado)
+// === PSEUDOCODIGO ===
+// ENTRADAS:
+//   distanciaKm = 5
+//   tempoMinutos = 25
+// PROCESSAMENTO:
+//   ritmoMedio = tempoMinutos / distanciaKm
+// SAIDA:
+//   Mostrar o ritmo medio em minutos por km
 
-const metaBatida = true
-if (metaBatida) {
-  console.log("Meta concluida hoje!")
-} else {
-  console.log("Ainda falta concluir a meta.")
-}
+// === CODIGO EM JAVASCRIPT ===
+const distanciaKm = 5
+const tempoMinutos = 25
+const ritmoMedio = tempoMinutos / distanciaKm
 
-// Resultado esperado no terminal:
-// Saida: 20
-// Meta concluida hoje!`,
+console.log("Ritmo medio (min/km):", ritmoMedio)
+
+// Saida esperada no terminal:
+// Ritmo medio (min/km): 5`,
       },
       {
-        heading: '4. Faça Você Mesmo',
-        body: 'Troque `metaBatida` para `false`, salve o arquivo e rode `node aula-02.js` para ver o `else` funcionar.',
+        heading: '4. Teste de Mesa',
+        body: 'Primeiro guardamos `5` em `distanciaKm` e `25` em `tempoMinutos`. Na linha seguinte, `25 / 5` é calculado e o resultado `5` vai para `ritmoMedio`. Por fim, `console.log` exibe `Ritmo medio (min/km): 5`.',
+      },
+      {
+        heading: '5. Erro Comum de Iniciante',
+        body: 'Pular direto para o teclado sem entender o problema. Quando você escreve 3 ou 4 linhas de pseudocódigo antes, percebe na hora se está faltando algum dado para fazer a conta.',
+      },
+      {
+        heading: '6. Desafio Prático da Aula',
+        body: 'Escreva o pseudocódigo em comentários para calcular quanto custa dividir uma conta de restaurante entre 4 pessoas (incluindo 10% de taxa de serviço) e depois escreva o código JavaScript abaixo dele.',
       },
     ],
   },
   {
-    id: 'aula-03-o-que-e-javascript-e-como-roda',
-    slug: 'o-que-e-javascript-e-como-roda',
-    module: 'Módulo 01 · Base: Programação, Lógica e JS',
-    title: 'Aula 03 — O Que É JavaScript e Como Ele Roda no Terminal',
+    id: 'aula-03-variaveis-e-tipos-de-dados',
+    slug: 'variaveis-e-tipos-de-dados',
+    module: MODULO_UNICO,
+    title: 'Aula 03 — Variáveis e Tipos de Dados',
     summary:
-      'Descubra o que é o JavaScript, por que ele é tão usado e como executar scripts com Node.js direto no terminal.',
-    duration: '18 min',
+      'Entenda como armazenar informações na memória com nomes claros (const e let) e conheça os tipos fundamentais: texto, número e booleano.',
+    duration: '22 min',
     sections: [
       {
-        heading: '1. O Que É o JavaScript?',
-        body: 'JavaScript é uma linguagem de programação usada para criar lógica em sites, sistemas web, APIs e scripts no terminal. É uma ótima porta de entrada porque dá retorno rápido e serve para projetos grandes.',
+        heading: '1. O Conceito na Vida Real',
+        body: 'Imagine caixas organizadoras com etiquetas escritas por fora: uma caixa diz `"nome"`, outra diz `"idade"` e outra diz `"ativo"`. Na programação, **variável** é exatamente isso: um espaço na memória com um nome para guardar um dado e reutilizá-lo depois.',
       },
       {
-        heading: '2. Como Rodar Com Node.js no Terminal',
-        body: 'Com o Node.js instalado, você executa arquivos `.js` direto no terminal do seu computador, sem precisar abrir página web para testar sua lógica.',
+        heading: '2. const vs. let e os Tipos Básicos',
+        body: 'Em JavaScript moderno, usamos `const` para valores que **não serão substituídos** e `let` para valores que **mudam ao longo do programa**. Já os 3 tipos de dados essenciais são:\n• **String (texto):** sempre entre aspas (`"Joao"`, `"Sao Paulo"`).\n• **Number (número):** inteiros ou decimais com ponto (`10`, `7.5`).\n• **Boolean (lógico):** apenas `true` (verdadeiro) ou `false` (falso).',
       },
       {
-        heading: '3. Exemplo no Terminal',
-        body: 'Rode `node aula-03.js` e veja como variáveis entram dentro de frases usando crase e `${...}`.',
+        heading: '3. Exemplo Comentado no Terminal',
+        body: 'Rode `node aula-03.js` e observe como cada tipo de dado se comporta e como uma variável `let` pode ser atualizada.',
         code: `// Arquivo: aula-03.js
 // Execute no terminal com: node aula-03.js
 
-const linguagem = "JavaScript"
-const ano = 2026
+const curso = "Codelab Joao"   // string (texto)
+const totalAulas = 9           // number (numero inteiro)
+const notaMinima = 7.5         // number (numero decimal)
+let aulasConcluidas = 2        // let porque vai mudar
+let moduloFinalizado = false   // boolean (true ou false)
 
-console.log(\`Aprendendo \${linguagem} no terminal em \${ano}.\`)
+// Atualizando o valor de uma variavel let:
+aulasConcluidas = 3
 
-// Resultado esperado no terminal:
-// Aprendendo JavaScript no terminal em 2026.`,
+console.log("Curso:", curso)
+console.log("Progresso:", aulasConcluidas, "de", totalAulas)
+console.log("Nota minima:", notaMinima)
+console.log("Finalizado?", moduloFinalizado)
+
+// Saida esperada no terminal:
+// Curso: Codelab Joao
+// Progresso: 3 de 9
+// Nota minima: 7.5
+// Finalizado? false`,
       },
       {
-        heading: '4. Faça Você Mesmo',
-        body: 'Crie `const nome = "Seu Nome"` e exiba `"Ola, Seu Nome! Rodando JS no terminal."`. Dica: use crase (`) ao redor do texto.',
+        heading: '4. Teste de Mesa',
+        body: 'Na linha `let aulasConcluidas = 2`, a caixa começa com `2`. Quando o programa chega em `aulasConcluidas = 3`, o valor antigo `2` é descartado e substituído por `3`. O `console.log` lê sempre o valor mais recente.',
+      },
+      {
+        heading: '5. Erro Comum de Iniciante',
+        body: 'Tentar reatribuir uma variável criada com `const` (gera `TypeError: Assignment to constant variable`) ou escrever `true` e `false` entre aspas (`"false"`), o que transforma o booleano em um simples texto.',
+      },
+      {
+        heading: '6. Desafio Prático da Aula',
+        body: 'Crie variáveis para representar o perfil de um usuário (`nome`, `idade`, `alturaEmMetros` e `estaLogado`). Depois atualize `estaLogado` de `false` para `true` e exiba tudo no terminal.',
       },
     ],
   },
   {
-    id: 'aula-04-contas-e-ordem-no-terminal',
-    slug: 'contas-e-ordem-no-terminal',
-    module: 'Módulo 01 · Base: Programação, Lógica e JS',
-    title: 'Aula 04 — Fazendo Contas e Entendendo Prioridades',
+    id: 'aula-04-entrada-e-saida-de-dados',
+    slug: 'entrada-e-saida-de-dados',
+    module: MODULO_UNICO,
+    title: 'Aula 04 — Entrada e Saída de Dados',
     summary:
-      'Veja como o JavaScript calcula números no terminal, a diferença entre texto e número e o uso de parênteses.',
-    duration: '18 min',
-    sections: [
-      {
-        heading: '1. Número Sem Aspas vs. Texto Com Aspas',
-        body: 'Sem aspas, `2 + 3` calcula e retorna `5`. Com aspas em `"2 + 3"`, vira texto e não faz conta.',
-      },
-      {
-        heading: '2. Prioridade das Contas e Parênteses',
-        body: 'Multiplicação (`*`) e divisão (`/`) vêm antes de soma (`+`) e subtração (`-`). Use parênteses `(...)` para deixar claro o que deve ser calculado primeiro.',
-      },
-      {
-        heading: '3. Contas e Tipos no Terminal',
-        body: 'Repare também na diferença entre somar números e colar texto com `"5" + 3`.',
-        code: `// Arquivo: aula-04.js
-// Execute no terminal com: node aula-04.js
-
-console.log("Soma real:", 2 + 3)
-console.log("Texto literal:", "2 + 3")
-console.log("Sem parenteses:", 10 + 5 * 2)
-console.log("Com parenteses:", (10 + 5) * 2)
-console.log("Colou texto:", "5" + 3)
-console.log("Somou de verdade:", Number("5") + 3)
-
-// Resultado esperado no terminal:
-// Soma real: 5
-// Texto literal: 2 + 3
-// Sem parenteses: 20
-// Com parenteses: 30
-// Colou texto: 53
-// Somou de verdade: 8`,
-      },
-      {
-        heading: '4. Faça Você Mesmo',
-        body: 'Calcule quantos minutos existem em `4` horas no terminal e imprima o resultado. Dica: `4 * 60`.',
-      },
-    ],
-  },
-
-  // ==========================================
-  // MÓDULO 02 · VARIÁVEIS E CONDIÇÕES (Aulas 05–08)
-  // ==========================================
-  {
-    id: 'aula-05-guardando-valores-em-variaveis',
-    slug: 'guardando-valores-em-variaveis',
-    module: 'Módulo 02 · Variáveis e Condições',
-    title: 'Aula 05 — Guardando Valores em Variáveis (const e let)',
-    summary:
-      'Aprenda a dar nome a informações com const e let e veja como atualizar valores ao longo do programa.',
+      'Veja como um programa recebe informações de fora, converte textos em números quando necessário e exibe respostas claras.',
     duration: '20 min',
     sections: [
       {
-        heading: '1. O Que É uma Variável',
-        body: 'Uma variável guarda um valor com um nome para você reutilizar depois sem ter que repetir o valor na mão.',
+        heading: '1. O Conceito na Vida Real',
+        body: 'Um caixa eletrônico sem teclado nem tela não serve para nada. A **entrada de dados** é como o programa recebe informações externas (teclado, terminal, formulário) e a **saída de dados** é como ele devolve a resposta.',
       },
       {
-        heading: '2. Diferença Entre const e let',
-        body: 'Use `const` quando o valor não vai ser reatribuído e `let` quando o valor vai mudar ao longo da execução.',
+        heading: '2. Como Receber Dados no Terminal Com Node.js',
+        body: 'No terminal, `console.log(...)` faz a saída. Para passar valores direto pelo comando do terminal, usamos `process.argv[2]`, `process.argv[3]`, e assim por diante. Todo dado que vem do terminal chega inicialmente como **texto (string)** — se for número para fazer conta, convertemos com `Number(...)`.',
       },
       {
-        heading: '3. Variáveis Mudando no Terminal',
-        body: 'Rode `node aula-05.js` e observe como `pontos` muda de valor conforme o programa avança.',
+        heading: '3. Exemplo Comentado no Terminal',
+        body: 'Salve como `aula-04.js` e execute passando seu nome e sua idade: `node aula-04.js Joao 25`.',
+        code: `// Arquivo: aula-04.js
+// Execute no terminal com: node aula-04.js Joao 25
+
+// Entrada de dados via argumentos do terminal (com valor padrao caso nao informe):
+const nome = process.argv[2] || "Visitante"
+const idadeTexto = process.argv[3] || "20"
+
+// Convertendo a entrada de texto para numero:
+const idade = Number(idadeTexto)
+const idadeAnoQueVem = idade + 1
+
+// Saida formatada usando template string (crase):
+console.log(\`Ola, \${nome}! Hoje voce tem \${idade} anos.\`)
+console.log(\`No proximo ano voce tera \${idadeAnoQueVem} anos.\`)
+
+// Saida esperada ao rodar: node aula-04.js Joao 25
+// Ola, Joao! Hoje voce tem 25 anos.
+// No proximo ano voce tera 26 anos.`,
+      },
+      {
+        heading: '4. Teste de Mesa',
+        body: 'Quando você digita `node aula-04.js Joao 25`, o Node coloca `"Joao"` em `process.argv[2]` e `"25"` (texto) em `process.argv[3]`. A função `Number("25")` transforma em `25` numérico, permitindo somar `25 + 1 = 26`.',
+      },
+      {
+        heading: '5. Erro Comum de Iniciante',
+        body: 'Esquecer de converter a entrada numérica com `Number(...)`. Sem essa conversão, `"25" + 1` vira `"251"` em vez de `26`, porque o JavaScript entende que você quer juntar dois textos.',
+      },
+      {
+        heading: '6. Desafio Prático da Aula',
+        body: 'Crie um script que receba o preço de um produto e a quantidade comprada pelo terminal (`node aula-04.js 15 3`), converta ambos com `Number(...)` e imprima o valor total da compra.',
+      },
+    ],
+  },
+  {
+    id: 'aula-05-operadores-aritmeticos',
+    slug: 'operadores-aritmeticos',
+    module: MODULO_UNICO,
+    title: 'Aula 05 — Operadores Aritméticos (+, -, *, /, %)',
+    summary:
+      'Domine as operações matemáticas no código, entenda o resto da divisão (%) e evite armadilhas entre soma e texto.',
+    duration: '20 min',
+    sections: [
+      {
+        heading: '1. O Conceito na Vida Real',
+        body: 'Calculadoras de desconto, divisão de parcelas, média de notas e controle de estoque usam operações matemáticas básicas. Na programação, usamos símbolos específicos para cada conta.',
+      },
+      {
+        heading: '2. Os 5 Operadores Aritméticos Essenciais',
+        body: '• `+` **Soma** (`10 + 5` → `15`)\n• `-` **Subtração** (`10 - 5` → `5`)\n• `*` **Multiplicação** (`10 * 5` → `50`)\n• `/` **Divisão** (`10 / 4` → `2.5`)\n• `%` **Módulo / Resto da divisão** (`10 % 3` → `1`, pois `10` dividido por `3` dá `3` e sobra `1`). O `%` é muito usado para descobrir se um número é par (`numero % 2 === 0`).',
+      },
+      {
+        heading: '3. Exemplo Comentado no Terminal',
+        body: 'Rode `node aula-05.js` e veja cada operador funcionando na prática.',
         code: `// Arquivo: aula-05.js
 // Execute no terminal com: node aula-05.js
 
-const trilha = "Logica com JS"
-let pontos = 0
+const valorCompra = 120
+const desconto = 15
+const parcelas = 3
 
-pontos = pontos + 10
-pontos = pontos + 5
-console.log(trilha, "- Pontos:", pontos)
+const valorComDesconto = valorCompra - desconto
+const valorParcela = valorComDesconto / parcelas
+const restoCentavos = 10 % 3
 
-// Resultado esperado no terminal:
-// Logica com JS - Pontos: 15`,
+console.log("Valor com desconto:", valorComDesconto)
+console.log("3 parcelas de:", valorParcela)
+console.log("Resto de 10 / 3:", restoCentavos)
+
+// Dica pratica: numero par tem resto 0 na divisao por 2
+const numero = 14
+console.log("Resto de 14 por 2:", numero % 2)
+
+// Saida esperada no terminal:
+// Valor com desconto: 105
+// 3 parcelas de: 35
+// Resto de 10 / 3: 1
+// Resto de 14 por 2: 0`,
       },
       {
-        heading: '4. Faça Você Mesmo',
-        body: 'Crie `let moedas = 20`, some `15` e depois subtraia `5`, imprimindo o resultado final. Dica: `moedas = moedas + 15`.',
+        heading: '4. Teste de Mesa',
+        body: 'Primeiro `120 - 15` resulta em `105`. Em seguida, `105 / 3` resulta em `35`. Já `14 % 2` divide `14` por `2` (dá `7` exato) e retorna o resto `0`.',
+      },
+      {
+        heading: '5. Erro Comum de Iniciante',
+        body: 'Confundir `/` (quociente da divisão) com `%` (apenas o que sobra da divisão), ou usar `x` em vez de `*` para multiplicar.',
+      },
+      {
+        heading: '6. Desafio Prático da Aula',
+        body: 'Dado um total de `135` minutos de treino na semana, calcule quantas horas inteiras (`Math.floor(135 / 60)`) e quantos minutos restantes (`135 % 60`) isso representa.',
       },
     ],
   },
   {
-    id: 'aula-06-lendo-erros-no-terminal-sem-medo',
-    slug: 'lendo-erros-no-terminal-sem-medo',
-    module: 'Módulo 02 · Variáveis e Condições',
-    title: 'Aula 06 — Como Ler Erros no Terminal Sem Travar',
+    id: 'aula-06-operadores-relacionais',
+    slug: 'operadores-relacionais',
+    module: MODULO_UNICO,
+    title: 'Aula 06 — Operadores Relacionais (Comparações)',
     summary:
-      'Entenda o que significam SyntaxError, ReferenceError e TypeError e use a linha do erro para corrigir com calma.',
-    duration: '18 min',
+      'Aprenda a comparar valores com >, <, >=, <=, === e !== e entenda por que toda comparação resulta em true ou false.',
+    duration: '20 min',
     sections: [
       {
-        heading: '1. Erro Não É Culpa Sua Nem Falha Definitiva',
-        body: 'Ver erro no terminal faz parte do aprendizado diário. Em vez de apagar tudo, olhe o tipo do erro, a mensagem e o número da linha.',
+        heading: '1. O Conceito na Vida Real',
+        body: 'Toda regra do dia a dia envolve comparar duas coisas: "minha nota foi maior ou igual a 7?", "o saldo é suficiente para pagar a conta?", "a senha digitada é igual à senha cadastrada?".',
       },
       {
-        heading: '2. Três Erros Comuns de Iniciante',
-        body: '`SyntaxError` costuma ser erro de escrita (falta aspa, parênteses ou chave). `ReferenceError` costuma ser nome de variável errado. `TypeError` ocorre quando tentamos usar um valor de um jeito inválido.',
+        heading: '2. Os 6 Operadores Relacionais',
+        body: 'Toda comparação devolve sempre um **booleano** (`true` ou `false`):\n• `>` maior que\n• `<` menor que\n• `>=` maior ou igual a\n• `<=` menor ou igual a\n• `===` igual a (compara valor e tipo)\n• `!==` diferente de (compara valor e tipo)',
       },
       {
-        heading: '3. Testando no Terminal',
-        body: 'Rode `node aula-06.js` para ver a execução normal funcionar primeiro.',
+        heading: '3. Exemplo Comentado no Terminal',
+        body: 'Rode `node aula-06.js` e observe o resultado booleano de cada comparação.',
         code: `// Arquivo: aula-06.js
 // Execute no terminal com: node aula-06.js
 
-const mensagem = "Tudo certo por aqui"
-console.log(mensagem)
+const saldo = 150
+const precoTenis = 150
+const metaKm = 10
+const kmCorridos = 7.5
 
-// Resultado esperado no terminal:
-// Tudo certo por aqui`,
+console.log("Saldo paga o tenis? (>=):", saldo >= precoTenis)
+console.log("Saldo sobra dinheiro? (>):", saldo > precoTenis)
+console.log("Bateu a meta de km? (>=):", kmCorridos >= metaKm)
+console.log("Km diferente de zero? (!==):", kmCorridos !== 0)
+console.log("Comparacao estrita (===):", 10 === "10")
+
+// Saida esperada no terminal:
+// Saldo paga o tenis? (>=): true
+// Saldo sobra dinheiro? (>): false
+// Bateu a meta de km? (>=): false
+// Km diferente de zero? (!==): true
+// Comparacao estrita (===): false`,
       },
       {
-        heading: '4. Faça Você Mesmo',
-        body: 'Altere `mensagem` no `console.log` para `mensgem` (de propósito), rode `node aula-06.js` para ver o `ReferenceError` e depois corrija de volta.',
+        heading: '4. Teste de Mesa',
+        body: 'Como `saldo` é `150` e `precoTenis` é `150`, `150 >= 150` é `true` (pois inclui igualdade), mas `150 > 150` é `false` (pois não é estritamente maior). Já `10 === "10"` dá `false` porque número não é igual a texto.',
+      },
+      {
+        heading: '5. Erro Comum de Iniciante',
+        body: 'Usar apenas um sinal de igual (`=`) achando que está comparando. Um `=` guarda valor na variável; para comparar igualdade, use sempre três iguais (`===`).',
+      },
+      {
+        heading: '6. Desafio Prático da Aula',
+        body: 'Crie variáveis `temperaturaAtual = 31` e `limiteAlerta = 30`. Imprima comparações testando se está acima do limite (`>`), dentro do limite (`<=`) e igual ao limite (`===`).',
       },
     ],
   },
   {
-    id: 'aula-07-comparacoes-e-if-else',
-    slug: 'comparacoes-e-if-else',
-    module: 'Módulo 02 · Variáveis e Condições',
-    title: 'Aula 07 — Decisões Com if, else if e else',
+    id: 'aula-07-operadores-logicos',
+    slug: 'operadores-logicos',
+    module: MODULO_UNICO,
+    title: 'Aula 07 — Operadores Lógicos (&&, || e !)',
     summary:
-      'Faça o código escolher caminhos diferentes com base em comparações como >=, <= e ===.',
+      'Combine duas ou mais condições usando E (&&), OU (||) e NÃO (!) para modelar regras reais.',
     duration: '22 min',
     sections: [
       {
-        heading: '1. Comparações Produzem true ou false',
-        body: 'Comparações como `idade >= 18` ou `acertos === 5` respondem `true` (verdadeiro) ou `false` (falso) para o `if` decidir o que fazer.',
+        heading: '1. O Conceito na Vida Real',
+        body: 'Na vida real, raramente uma decisão depende de uma única condição. Para embarcar em um voo, você precisa ter passagem **E** documento. Para descansar, basta ser sábado **OU** domingo. Operadores lógicos conectam essas condições.',
       },
       {
-        heading: '2. Caminhos Com if / else if / else',
-        body: 'O programa testa as condições de cima para baixo e executa o primeiro bloco que for verdadeiro.',
+        heading: '2. Tabela Rápida de &&, || e !',
+        body: '• `&&` **(E / AND):** só retorna `true` se **todas** as condições forem `true`. Se uma falhar, tudo dá `false`.\n• `||` **(OU / OR):** retorna `true` se **pelo menos uma** condição for `true`.\n• `!` **(NÃO / NOT):** inverte o resultado (`!true` vira `false`, `!false` vira `true`).',
       },
       {
-        heading: '3. Decisão na Prática no Terminal',
-        body: 'Rode `node aula-07.js` e veja qual bloco executa para a nota informada.',
+        heading: '3. Exemplo Comentado no Terminal',
+        body: 'Rode `node aula-07.js` e veja cada operador lógico combinando condições.',
         code: `// Arquivo: aula-07.js
 // Execute no terminal com: node aula-07.js
 
-const nota = 7.5
+const temPassagem = true
+const temDocumento = false
+console.log("Pode embarcar (&&):", temPassagem && temDocumento)
 
-if (nota >= 7) {
-  console.log("Aprovado")
-} else if (nota >= 5) {
-  console.log("Recuperacao")
-} else {
-  console.log("Reprovado")
-}
+const pagamentoPix = false
+const pagamentoCartao = true
+console.log("Pagamento aprovado (||):", pagamentoPix || pagamentoCartao)
 
-// Resultado esperado no terminal:
-// Aprovado`,
+const contaBloqueada = false
+console.log("Acesso liberado (!):", !contaBloqueada)
+
+// Combinando relacional + logico:
+const idade = 22
+const temCnh = true
+const podeDirigir = idade >= 18 && temCnh
+console.log("Pode dirigir:", podeDirigir)
+
+// Saida esperada no terminal:
+// Pode embarcar (&&): false
+// Pagamento aprovado (||): true
+// Acesso liberado (!): true
+// Pode dirigir: true`,
       },
       {
-        heading: '4. Faça Você Mesmo',
-        body: 'Mude `nota` para `6` e depois para `3`, salvando e rodando `node aula-07.js` em cada teste.',
+        heading: '4. Teste de Mesa',
+        body: 'Em `temPassagem && temDocumento`, temos `true && false`. Como o `&&` exige que ambos sejam verdadeiros, o resultado final é `false`. Já em `pagamentoPix || pagamentoCartao` (`false || true`), basta um `true` para resultar em `true`.',
+      },
+      {
+        heading: '5. Erro Comum de Iniciante',
+        body: 'Escrever `idade >= 18 && <= 65` esquecendo de repetir a variável. Cada lado do `&&` ou `||` precisa ser uma comparação completa: `idade >= 18 && idade <= 65`.',
+      },
+      {
+        heading: '6. Desafio Prático da Aula',
+        body: 'Crie variáveis `nota = 8` e `frequencia = 70`. Escreva uma expressão com `&&` para testar se o aluno passou (`nota >= 7` e `frequencia >= 75`) e veja o resultado no terminal.',
       },
     ],
   },
   {
-    id: 'aula-08-operadores-logicos-no-terminal',
-    slug: 'operadores-logicos-no-terminal',
-    module: 'Módulo 02 · Variáveis e Condições',
-    title: 'Aula 08 — Combinando Regras Com && (E), || (OU) e ! (NÃO)',
+    id: 'aula-08-expressoes-e-ordem-de-execucao',
+    slug: 'expressoes-e-ordem-de-execucao',
+    module: MODULO_UNICO,
+    title: 'Aula 08 — Expressões e Ordem de Execução (Precedência)',
     summary:
-      'Aprenda a juntar mais de uma condição na mesma decisão sem se perder.',
-    duration: '20 min',
-    sections: [
-      {
-        heading: '1. && (E) e || (OU)',
-        body: 'Com `&&`, todas as condições precisam ser `true`. Com `||`, basta uma condição ser `true` para o resultado ser `true`.',
-      },
-      {
-        heading: '2. ! (NÃO) Inverte o Valor',
-        body: 'Colocar `!` na frente de um booleano inverte `true` para `false` e `false` para `true`.',
-      },
-      {
-        heading: '3. Regras Compostas no Terminal',
-        body: 'Rode `node aula-08.js` e veja cada regra booleana respondendo no terminal.',
-        code: `// Arquivo: aula-08.js
-// Execute no terminal com: node aula-08.js
-
-const temConta = true
-const confirmouEmail = true
-
-if (temConta && confirmouEmail) {
-  console.log("Acesso liberado.")
-} else {
-  console.log("Acesso pendente.")
-}
-
-const ehSabado = false
-const ehDomingo = true
-if (ehSabado || ehDomingo) {
-  console.log("Fim de semana!")
-}
-
-const pausado = false
-console.log("Esta rodando?", !pausado)
-
-// Resultado esperado no terminal:
-// Acesso liberado.
-// Fim de semana!
-// Esta rodando? true`,
-      },
-      {
-        heading: '4. Faça Você Mesmo',
-        body: 'Mude `confirmouEmail` para `false` e rode `node aula-08.js` para ver `"Acesso pendente."` aparecer.',
-      },
-    ],
-  },
-
-  // ==========================================
-  // MÓDULO 03 · REPETIÇÕES E PRÁTICA (Aulas 09–11)
-  // ==========================================
-  {
-    id: 'aula-09-repetindo-com-for-no-terminal',
-    slug: 'repetindo-com-for-no-terminal',
-    module: 'Módulo 03 · Repetições e Prática',
-    title: 'Aula 09 — Repetindo Tarefas Com for',
-    summary:
-      'Veja como o laço for conta no terminal e acumula valores sem repetir código na mão.',
-    duration: '22 min',
-    sections: [
-      {
-        heading: '1. Como o for Funciona',
-        body: 'O `for (let i = 1; i <= 5; i++)` define onde o contador começa, até quando continua e como avança a cada volta.',
-      },
-      {
-        heading: '2. Somando em Uma Variável Acumuladora',
-        body: 'Criar `let soma = 0` fora do `for` permite ir somando valores a cada repetição.',
-      },
-      {
-        heading: '3. Contagem e Soma no Terminal',
-        body: 'Rode `node aula-09.js` para ver a contagem e a soma total.',
-        code: `// Arquivo: aula-09.js
-// Execute no terminal com: node aula-09.js
-
-for (let i = 1; i <= 5; i++) {
-  console.log("Contagem:", i)
-}
-
-let soma = 0
-for (let n = 1; n <= 5; n++) {
-  soma += n
-}
-console.log("Soma de 1 a 5:", soma)
-
-// Resultado esperado no terminal:
-// Contagem: 1
-// Contagem: 2
-// Contagem: 3
-// Contagem: 4
-// Contagem: 5
-// Soma de 1 a 5: 15`,
-      },
-      {
-        heading: '4. Faça Você Mesmo',
-        body: 'Altere `n <= 5` na soma para `n <= 4` e confira se o total muda para `10`.',
-      },
-    ],
-  },
-  {
-    id: 'aula-10-laco-while-e-controle',
-    slug: 'laco-while-e-controle',
-    module: 'Módulo 03 · Repetições e Prática',
-    title: 'Aula 10 — Repetindo Com while e Evitando Loop Infinito',
-    summary:
-      'Entenda quando usar while e como garantir que a condição de parada aconteça.',
-    duration: '20 min',
-    sections: [
-      {
-        heading: '1. Como o while Funciona',
-        body: 'O `while (condicao)` repete o bloco enquanto a condição continuar verdadeira.',
-      },
-      {
-        heading: '2. Atenção ao Loop Infinito',
-        body: 'Se nada dentro do `while` fizer a condição ficar falsa, ele repete sem parar. Se travar no terminal, aperte `Ctrl + C`.',
-      },
-      {
-        heading: '3. Exemplo Com while no Terminal',
-        body: 'Rode `node aula-10.js` e veja as tentativas diminuindo até acabar.',
-        code: `// Arquivo: aula-10.js
-// Execute no terminal com: node aula-10.js
-
-let tentativas = 3
-
-while (tentativas > 0) {
-  console.log("Tentativa restante:", tentativas)
-  tentativas--
-}
-
-console.log("Fim das tentativas.")
-
-// Resultado esperado no terminal:
-// Tentativa restante: 3
-// Tentativa restante: 2
-// Tentativa restante: 1
-// Fim das tentativas.`,
-      },
-      {
-        heading: '4. Faça Você Mesmo',
-        body: 'Crie `let energia = 4` e diminua `1` a cada volta com `energia--` até chegar a `0`.',
-      },
-    ],
-  },
-  {
-    id: 'aula-11-pratica-guiada-logica-no-terminal',
-    slug: 'pratica-guiada-logica-no-terminal',
-    module: 'Módulo 03 · Repetições e Prática',
-    title: 'Aula 11 — Prática Guiada: Resolvendo um Problema Passo a Passo',
-    summary:
-      'Treine quebrar um enunciado simples em partes antes de escrever o código que roda no terminal.',
-    duration: '22 min',
-    sections: [
-      {
-        heading: '1. Quebre o Problema Antes de Codar',
-        body: 'Para contar números pares de `1` até `10`, divida em partes: percorrer de `1` a `10`, checar se o resto da divisão por `2` é `0` (`numero % 2 === 0`) e somar `1` no contador.',
-      },
-      {
-        heading: '2. O Que Faz o Operador % ?',
-        body: 'O `%` devolve o resto da divisão. Quando `numero % 2 === 0`, o número é par.',
-      },
-      {
-        heading: '3. Resolução no Terminal',
-        body: 'Rode `node aula-11.js` e confira a quantidade encontrada.',
-        code: `// Arquivo: aula-11.js
-// Execute no terminal com: node aula-11.js
-
-let quantidadePares = 0
-
-for (let numero = 1; numero <= 10; numero++) {
-  if (numero % 2 === 0) {
-    quantidadePares++
-  }
-}
-
-console.log("Quantidade de pares de 1 a 10:", quantidadePares)
-
-// Resultado esperado no terminal:
-// Quantidade de pares de 1 a 10: 5`,
-      },
-      {
-        heading: '4. Faça Você Mesmo',
-        body: 'Conte quantos números múltiplos de `3` existem de `1` até `15`. Dica: use `numero % 3 === 0`.',
-      },
-    ],
-  },
-
-  // ==========================================
-  // MÓDULO 04 · LISTAS, FUNÇÕES E OBJETOS (Aulas 12–16)
-  // ==========================================
-  {
-    id: 'aula-12-listas-com-arrays-no-terminal',
-    slug: 'listas-com-arrays-no-terminal',
-    module: 'Módulo 04 · Listas, Funções e Objetos',
-    title: 'Aula 12 — Listas Com Arrays no Terminal',
-    summary:
-      'Guarde vários itens em um array, entenda que o índice começa em 0 e percorra a lista com for...of.',
-    duration: '22 min',
-    sections: [
-      {
-        heading: '1. Índice Começa em 0',
-        body: 'Em um array `[...]`, o primeiro item fica na posição `0`, o segundo na `1`, e assim por diante.',
-      },
-      {
-        heading: '2. Adicionando (.push) e Percorrendo (for...of)',
-        body: 'Use `.push(...)` para adicionar um item no fim e `for...of` para ler cada item.',
-      },
-      {
-        heading: '3. Lista na Prática no Terminal',
-        body: 'Rode `node aula-12.js` e veja como os itens são acessados e exibidos.',
-        code: `// Arquivo: aula-12.js
-// Execute no terminal com: node aula-12.js
-
-const itens = ["Caderno", "Caneta", "Notebook"]
-console.log("Primeiro item:", itens[0])
-console.log("Total de itens:", itens.length)
-
-itens.push("Fone")
-for (const item of itens) {
-  console.log("-", item)
-}
-
-// Resultado esperado no terminal:
-// Primeiro item: Caderno
-// Total de itens: 3
-// - Caderno
-// - Caneta
-// - Notebook
-// - Fone`,
-      },
-      {
-        heading: '4. Faça Você Mesmo',
-        body: 'Crie uma lista com 3 frutas e imprima cada uma com `for...of`.',
-      },
-    ],
-  },
-  {
-    id: 'aula-13-funcoes-com-entrada-e-retorno',
-    slug: 'funcoes-com-entrada-e-retorno',
-    module: 'Módulo 04 · Listas, Funções e Objetos',
-    title: 'Aula 13 — Funções Com Parâmetros e return',
-    summary:
-      'Agrupe lógica reutilizável em funções, passe valores de entrada e devolva resultados com return.',
+      'Entenda o que o computador calcula primeiro em expressões mistas e como usar parênteses para evitar bugs silenciosos.',
     duration: '24 min',
     sections: [
       {
-        heading: '1. Para Que Serve Uma Função?',
-        body: 'Uma função agrupa um bloco de código com um nome para você reutilizar com valores diferentes sem copiar e colar.',
+        heading: '1. O Conceito na Vida Real',
+        body: 'Na matemática da escola, `2 + 3 * 4` não dá `20`, e sim `14`, porque a multiplicação acontece antes da soma. Na programação, essa hierarquia se chama **precedência de operadores** e vale tanto para contas quanto para comparações lógicas.',
       },
       {
-        heading: '2. Parâmetros e return',
-        body: 'Parâmetros recebem os valores de entrada; `return` devolve o resultado para quem chamou a função.',
+        heading: '2. A Ordem de Execução Passo a Passo',
+        body: 'Quando uma expressão mistura vários operadores, o computador resolve nesta ordem:\n1. **Parênteses `(...)`** — sempre de dentro para fora.\n2. **Negação `!`**\n3. **Aritméticos** — primeiro `*`, `/` e `%`; depois `+` e `-`.\n4. **Relacionais** — `>`, `<`, `>=`, `<=`, `===`, `!==`.\n5. **Lógicos** — primeiro `&&`, por último `||`.',
       },
       {
-        heading: '3. Funções na Prática no Terminal',
-        body: 'Rode `node aula-13.js` e observe o retorno sendo guardado em variáveis e impresso.',
-        code: `// Arquivo: aula-13.js
-// Execute no terminal com: node aula-13.js
+        heading: '3. Exemplo Comentado no Terminal',
+        body: 'Rode `node aula-08.js` e compare como os parênteses mudam o resultado final.',
+        code: `// Arquivo: aula-08.js
+// Execute no terminal com: node aula-08.js
 
-function somar(a, b) {
-  return a + b
-}
+// 1. Precedencia aritmetica:
+const nota1 = 6
+const nota2 = 8
+const mediaErrada = nota1 + nota2 / 2       // Divide nota2 por 2 antes de somar!
+const mediaCorreta = (nota1 + nota2) / 2    // Soma primeiro, depois divide
 
-function dobro(numero) {
-  return numero * 2
-}
+console.log("Media sem parenteses:", mediaErrada)
+console.log("Media com parenteses:", mediaCorreta)
 
-console.log("Soma:", somar(4, 6))
-const valor = dobro(12)
-console.log("Dobro de 12:", valor)
+// 2. Precedencia logica (&& roda antes de ||):
+const ehVip = true
+const temCupom = false
+const compraAcima200 = false
 
-// Resultado esperado no terminal:
-// Soma: 10
-// Dobro de 12: 24`,
+// Sem parenteses: ehVip || (temCupom && compraAcima200) -> true || false -> true
+const ganhaFreteGratis = ehVip || (temCupom && compraAcima200)
+console.log("Frete gratis:", ganhaFreteGratis)
+
+// Saida esperada no terminal:
+// Media sem parenteses: 10
+// Media com parenteses: 7
+// Frete gratis: true`,
       },
       {
-        heading: '4. Faça Você Mesmo',
-        body: 'Crie uma função `triplo(n)` que retorne `n * 3` e teste no terminal com `triplo(5)`.',
+        heading: '4. Teste de Mesa',
+        body: 'Em `nota1 + nota2 / 2`, o JavaScript faz `8 / 2 = 4` primeiro e depois `6 + 4 = 10` (média impossível para notas 6 e 8!). Com `(nota1 + nota2) / 2`, os parênteses forçam `6 + 8 = 14` antes da divisão `14 / 2 = 7`.',
+      },
+      {
+        heading: '5. Erro Comum de Iniciante',
+        body: 'Confiar na memória para precedência em expressões grandes. Mesmo quando você sabe a regra, colocar parênteses explícitos deixa o código mais legível para qualquer pessoa que for ler depois.',
+      },
+      {
+        heading: '6. Desafio Prático da Aula',
+        body: 'Calcule o preço final de um produto de `R$ 80` com `R$ 20` de desconto, multiplicado por `3` unidades, garantindo com parênteses que o desconto seja aplicado antes da multiplicação.',
       },
     ],
   },
   {
-    id: 'aula-14-funcoes-e-decisoes-juntas',
-    slug: 'funcoes-e-decisoes-juntas',
-    module: 'Módulo 04 · Listas, Funções e Objetos',
-    title: 'Aula 14 — Funções Que Tomam Decisões (if Dentro de Função)',
+    id: 'aula-09-desafio-integrador-do-modulo',
+    slug: 'desafio-integrador-do-modulo',
+    module: MODULO_UNICO,
+    title: 'Aula 09 — Fechamento: Integrando Toda a Base na Prática',
     summary:
-      'Combine funções com return e if/else para criar regras reutilizáveis como classificar nota ou idade.',
-    duration: '22 min',
-    sections: [
-      {
-        heading: '1. Reaproveitando Decisões',
-        body: 'Colocar um `if` dentro de uma função permite testar vários valores diferentes chamando a mesma função.',
-      },
-      {
-        heading: '2. return Encerra a Função na Hora',
-        body: 'Quando a função executa `return`, ela devolve o valor e sai imediatamente.',
-      },
-      {
-        heading: '3. Função Com Condição no Terminal',
-        body: 'Rode `node aula-14.js` e veja três cenários diferentes avaliados pela mesma função.',
-        code: `// Arquivo: aula-14.js
-// Execute no terminal com: node aula-14.js
-
-function avaliarNota(nota) {
-  if (nota >= 7) {
-    return "Aprovado"
-  }
-  if (nota >= 5) {
-    return "Recuperacao"
-  }
-  return "Reprovado"
-}
-
-console.log(avaliarNota(8.5))
-console.log(avaliarNota(5.5))
-console.log(avaliarNota(3))
-
-// Resultado esperado no terminal:
-// Aprovado
-// Recuperacao
-// Reprovado`,
-      },
-      {
-        heading: '4. Faça Você Mesmo',
-        body: 'Crie `podeDirigir(idade)` que retorne `"Pode dirigir"` se `idade >= 18` e `"Ainda nao"` caso contrário.',
-      },
-    ],
-  },
-  {
-    id: 'aula-15-objetos-para-organizar-dados',
-    slug: 'objetos-para-organizar-dados',
-    module: 'Módulo 04 · Listas, Funções e Objetos',
-    title: 'Aula 15 — Objetos: Chave e Valor na Prática',
-    summary:
-      'Agrupe informações relacionadas de um mesmo item usando objetos e acesse propriedades no terminal.',
-    duration: '20 min',
-    sections: [
-      {
-        heading: '1. O Que É um Objeto?',
-        body: 'Um objeto `{ chave: valor }` reúne vários dados de um mesmo assunto (como nome, aula atual e status de um estudante).',
-      },
-      {
-        heading: '2. Lendo e Atualizando Propriedades',
-        body: 'Use ponto (`.`) para acessar ou alterar o valor de uma propriedade.',
-      },
-      {
-        heading: '3. Objetos no Terminal',
-        body: 'Rode `node aula-15.js` para ver o acesso às propriedades e a atualização do objeto.',
-        code: `// Arquivo: aula-15.js
-// Execute no terminal com: node aula-15.js
-
-const estudante = {
-  nome: "Joao",
-  aula: 15,
-  ativo: true,
-}
-
-console.log(estudante.nome, "| Aula:", estudante.aula)
-estudante.aula = 16
-console.log("Atualizado:", estudante.aula)
-
-// Resultado esperado no terminal:
-// Joao | Aula: 15
-// Atualizado: 16`,
-      },
-      {
-        heading: '4. Faça Você Mesmo',
-        body: 'Crie `const curso = { titulo: "Logica JS", aulas: 16 }` e imprima `curso.titulo` e `curso.aulas`.',
-      },
-    ],
-  },
-  {
-    id: 'aula-16-mini-projeto-no-terminal',
-    slug: 'mini-projeto-no-terminal',
-    module: 'Módulo 04 · Listas, Funções e Objetos',
-    title: 'Aula 16 — Mini Projeto no Terminal: Boletim Completo',
-    summary:
-      'Junte objeto, array, laço de repetição, função e decisão em um script completo no terminal.',
+      'Junte algoritmo, pseudocódigo, variáveis, entrada/saída e operadores em um analisador completo rodando no terminal.',
     duration: '25 min',
     sections: [
       {
-        heading: '1. Tudo Junto em Um Script',
-        body: 'Aqui você combina objeto, array de notas, `for...of`, função com `return` e decisão em um único exemplo.',
+        heading: '1. O Problema Real',
+        body: 'Vamos juntar tudo o que você aprendeu neste módulo para construir um **Analisador de Aprovação e Bônus**: ele recebe o nome do aluno, duas notas e a quantidade de faltas, calcula a média com a precedência certa e verifica se o aluno foi aprovado e se ganhou bônus de assiduidade.',
       },
       {
-        heading: '2. Experimente Sem Medo',
-        body: 'Troque valores e veja como uma pequena mudança altera a saída do programa inteiro.',
+        heading: '2. Planejamento em Pseudocódigo',
+        body: 'Antes de olhar o código, veja o fluxo completo:\n• **Entradas:** `nome`, `nota1`, `nota2`, `faltas`.\n• **Processamento:** calcular `media = (nota1 + nota2) / 2`, checar `aprovado` (`media >= 7 && faltas <= 5`) e `ganhouBonus` (`aprovado && media >= 9 && faltas === 0`).\n• **Saída:** exibir o resumo completo no terminal.',
       },
       {
-        heading: '3. Boletim Rodando no Terminal',
-        body: 'Rode `node aula-16.js` e veja o cálculo da média e a situação final.',
-        code: `// Arquivo: aula-16.js
-// Execute no terminal com: node aula-16.js
+        heading: '3. Código Completo no Terminal',
+        body: 'Salve como `aula-09.js` e execute `node aula-09.js Joao 9.5 9.0 0`.',
+        code: `// Arquivo: aula-09.js
+// Execute no terminal com: node aula-09.js Joao 9.5 9.0 0
 
-function calcularMedia(notas) {
-  let soma = 0
-  for (const nota of notas) {
-    soma += nota
-  }
-  return soma / notas.length
-}
+// 1. Entradas (com valores padrao caso rode sem argumentos):
+const nome = process.argv[2] || "Joao"
+const nota1 = Number(process.argv[3] || 8)
+const nota2 = Number(process.argv[4] || 7)
+const faltas = Number(process.argv[5] || 2)
 
-const aluno = {
-  nome: "Joao",
-  notas: [8, 7, 9],
-}
+// 2. Processamento (aritmeticos + precedencia + relacionais + logicos):
+const media = (nota1 + nota2) / 2
+const notaSuficiente = media >= 7
+const frequenciaSuficiente = faltas <= 5
 
-const media = calcularMedia(aluno.notas)
-const status = media >= 7 ? "Aprovado" : "Recuperacao"
+const aprovado = notaSuficiente && frequenciaSuficiente
+const ganhouBonus = aprovado && (media >= 9) && (faltas === 0)
 
-console.log(\`Aluno: \${aluno.nome} | Media: \${media.toFixed(1)} | Status: \${status}\`)
+// 3. Saida organizada:
+console.log("=== BOLETIM DO ALUNO ===")
+console.log("Aluno:", nome)
+console.log("Media final:", media)
+console.log("Faltas:", faltas)
+console.log("Aprovado:", aprovado)
+console.log("Bonus assiduidade:", ganhouBonus)
 
-// Resultado esperado no terminal:
-// Aluno: Joao | Media: 8.0 | Status: Aprovado`,
+// Saida esperada ao rodar: node aula-09.js Joao 9.5 9.0 0
+// === BOLETIM DO ALUNO ===
+// Aluno: Joao
+// Media final: 9.25
+// Faltas: 0
+// Aprovado: true
+// Bonus assiduidade: true`,
       },
       {
-        heading: '4. Faça Você Mesmo',
-        body: 'Adicione mais uma nota dentro de `aluno.notas` e rode `node aula-16.js` novamente.',
+        heading: '4. Teste de Mesa',
+        body: 'Com `nota1 = 9.5`, `nota2 = 9.0` e `faltas = 0`: `(9.5 + 9.0) / 2` resulta em `9.25`. Como `9.25 >= 7` (`true`) e `0 <= 5` (`true`), `aprovado` vira `true`. Na linha do bônus, todas as 3 condições conectadas por `&&` são `true`, resultando em `true`.',
+      },
+      {
+        heading: '5. O Que Você Dominou Aqui',
+        body: 'Sem usar nem um único `if` complexo ou biblioteca externa, você já sabe estruturar um algoritmo, planejar em pseudocódigo, tipar dados, ler entradas do terminal, fazer cálculos seguros e escrever regras lógicas compostas.',
+      },
+      {
+        heading: '6. Desafio Final do Módulo',
+        body: 'Teste no terminal pelo menos 3 cenários diferentes (`node aula-09.js Ana 6 6.5 1`, `node aula-09.js Pedro 8 9 7` e o seu próprio nome) e confira se todas as regras respondem exatamente como esperado.',
       },
     ],
   },

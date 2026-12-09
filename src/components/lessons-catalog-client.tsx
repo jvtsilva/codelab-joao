@@ -60,6 +60,7 @@ export function LessonsCatalogClient() {
   const modules = useMemo(() => groupLessonsByModule(LESSONS), [])
   const [completedIds, setCompletedIds] = useState<string[]>([])
   const [isHydrated, setIsHydrated] = useState(false)
+  const [openModules, setOpenModules] = useState<Record<string, boolean>>({})
 
   useEffect(() => {
     let active = true
@@ -110,9 +111,20 @@ export function LessonsCatalogClient() {
     return completedSet.has(lesson.id) || completedSet.has(lesson.slug)
   }
 
+  function isModuleOpen(moduleName: string): boolean {
+    return Boolean(openModules[moduleName])
+  }
+
+  function toggleModule(moduleName: string) {
+    setOpenModules((prev) => ({
+      ...prev,
+      [moduleName]: !prev[moduleName],
+    }))
+  }
+
   return (
     <div
-      className={`grid gap-5 md:grid-cols-2 ${
+      className={`grid gap-5 ${modules.length > 1 ? 'md:grid-cols-2' : 'grid-cols-1'} ${
         isHydrated ? 'opacity-100' : 'opacity-0'
       }`}
     >
@@ -121,6 +133,7 @@ export function LessonsCatalogClient() {
         const totalCount = mod.lessons.length
         const isModuleCompleted = totalCount > 0 && completedCount === totalCount
         const percent = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0
+        const isOpen = isModuleOpen(mod.moduleName)
 
         return (
           <section
@@ -133,13 +146,18 @@ export function LessonsCatalogClient() {
                   }
                 : undefined
             }
-            className={`flex flex-col justify-between rounded-2xl border p-5 shadow-xs ${
+            className={`flex flex-col rounded-2xl border p-5 shadow-xs ${
               isModuleCompleted ? '' : 'border-[var(--border)] bg-[var(--bg-elevated)]'
             }`}
           >
             <div className="space-y-4">
-              {/* Cabeçalho do módulo */}
-              <div className="flex items-start justify-between gap-3">
+              {/* Cabeçalho clicável do módulo */}
+              <button
+                type="button"
+                onClick={() => toggleModule(mod.moduleName)}
+                aria-expanded={isOpen}
+                className="flex w-full cursor-pointer items-start justify-between gap-3 rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              >
                 <div className="flex items-center gap-3">
                   <span
                     style={
@@ -173,19 +191,30 @@ export function LessonsCatalogClient() {
                   </div>
                 </div>
 
-                {isModuleCompleted && (
+                <div className="flex shrink-0 items-center gap-2 pt-1">
+                  {isModuleCompleted && (
+                    <span
+                      style={{
+                        backgroundColor: 'rgba(34, 197, 94, 0.2)',
+                        borderColor: 'rgba(34, 197, 94, 0.65)',
+                        color: '#15803d',
+                      }}
+                      className="rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-bold"
+                    >
+                      ✓ Módulo concluído
+                    </span>
+                  )}
+
                   <span
-                    style={{
-                      backgroundColor: 'rgba(34, 197, 94, 0.2)',
-                      borderColor: 'rgba(34, 197, 94, 0.65)',
-                      color: '#15803d',
-                    }}
-                    className="shrink-0 rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-bold"
+                    aria-hidden="true"
+                    className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg)]/60 text-xs text-[var(--fg-muted)] transition-transform duration-150 ${
+                      isOpen ? 'rotate-180' : ''
+                    }`}
                   >
-                    ✓ Módulo concluído
+                    ▾
                   </span>
-                )}
-              </div>
+                </div>
+              </button>
 
               {/* Barra de progresso do módulo */}
               <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
@@ -199,48 +228,50 @@ export function LessonsCatalogClient() {
               </div>
 
               {/* Lista de aulas do módulo */}
-              <ul className="space-y-2 pt-1">
-                {mod.lessons.map((lesson) => {
-                  const completed = isLessonCompleted(lesson)
+              {isOpen && (
+                <ul className="space-y-2 pt-1">
+                  {mod.lessons.map((lesson) => {
+                    const completed = isLessonCompleted(lesson)
 
-                  return (
-                    <li key={lesson.id}>
-                      <Link
-                        href={`/aulas/${lesson.slug}`}
-                        style={
-                          completed
-                            ? {
-                                backgroundColor: 'rgba(34, 197, 94, 0.16)',
-                                borderColor: 'rgba(34, 197, 94, 0.6)',
-                              }
-                            : undefined
-                        }
-                        className={`flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-sm ${
-                          completed
-                            ? ''
-                            : 'border-[var(--border)] bg-[var(--bg)]/65 hover:border-[var(--accent)]'
-                        }`}
-                      >
-                        <span
-                          style={completed ? { color: '#15803d' } : undefined}
-                          className="font-medium text-[var(--fg)]"
+                    return (
+                      <li key={lesson.id}>
+                        <Link
+                          href={`/aulas/${lesson.slug}`}
+                          style={
+                            completed
+                              ? {
+                                  backgroundColor: 'rgba(34, 197, 94, 0.16)',
+                                  borderColor: 'rgba(34, 197, 94, 0.6)',
+                                }
+                              : undefined
+                          }
+                          className={`flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-sm ${
+                            completed
+                              ? ''
+                              : 'border-[var(--border)] bg-[var(--bg)]/65 hover:border-[var(--accent)]'
+                          }`}
                         >
-                          {lesson.title}
-                        </span>
-
-                        {completed && (
                           <span
-                            style={{ color: '#15803d' }}
-                            className="shrink-0 font-mono text-xs font-semibold"
+                            style={completed ? { color: '#15803d' } : undefined}
+                            className="font-medium text-[var(--fg)]"
                           >
-                            ✓ Concluída
+                            {lesson.title}
                           </span>
-                        )}
-                      </Link>
-                    </li>
-                  )
-                })}
-              </ul>
+
+                          {completed && (
+                            <span
+                              style={{ color: '#15803d' }}
+                              className="shrink-0 font-mono text-xs font-semibold"
+                            >
+                              ✓ Concluída
+                            </span>
+                          )}
+                        </Link>
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
             </div>
           </section>
         )

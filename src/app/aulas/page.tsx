@@ -1,4 +1,3 @@
-import { Suspense } from 'react'
 import Link from 'next/link'
 import { LessonsCatalogClient } from '@/components/lessons-catalog-client'
 import { LessonStageShell } from '@/components/lesson-stage-shell'
@@ -6,11 +5,11 @@ import { LessonStageShell } from '@/components/lesson-stage-shell'
 export default function AulasPage() {
   return (
     <LessonStageShell>
-      <div className="mx-auto w-full max-w-6xl space-y-6">
+      <div className="mx-auto w-full max-w-4xl space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="inline-flex items-center gap-2 rounded-full border border-[var(--accent)]/35 bg-[var(--accent)]/10 px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-[var(--accent)]">
             <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-            Codelab João · Trilha de Aulas
+            Codelab João · Fundamentos
           </span>
 
           <Link
@@ -24,22 +23,14 @@ export default function AulasPage() {
 
         <div className="space-y-1.5">
           <h1 className="text-2xl font-bold tracking-tight text-[var(--fg)] sm:text-3xl">
-            Módulos e Aulas
+            Trilha de Lógica e Fundamentos
           </h1>
           <p className="text-sm text-[var(--fg-muted)] sm:text-base">
-            Escolha um módulo para abrir as aulas e avançar na trilha.
+            Comece do zero e avance aula por aula na base da programação.
           </p>
         </div>
 
-        <Suspense
-          fallback={
-            <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6 text-sm text-[var(--fg-muted)] shadow-xs">
-              Carregando trilha de aulas...
-            </div>
-          }
-        >
-          <LessonsCatalogClient />
-        </Suspense>
+        <LessonsCatalogClient />
       </div>
     </LessonStageShell>
   )

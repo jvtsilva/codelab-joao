@@ -91,7 +91,7 @@ export function ChallengesCatalogClient({ challenges }: ChallengesCatalogClientP
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6">
-      <header className="rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-5 sm:p-7 shadow-xs">
+      <header className="rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-5 shadow-xs sm:p-7">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-3xl space-y-2.5">
             <span className="inline-flex items-center gap-2 rounded-full border border-[var(--accent)]/35 bg-[var(--accent)]/10 px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-[var(--accent)]">
@@ -104,8 +104,8 @@ export function ChallengesCatalogClient({ challenges }: ChallengesCatalogClientP
             </h1>
 
             <p className="text-sm leading-relaxed text-[var(--fg-muted)] sm:text-base">
-              Exercícios curtos e objetivos para treinar condicionais, arrays, loops e
-              manipulação de strings antes de avançar para projetos maiores.
+              Exercícios curtos e objetivos para praticar lógica, variáveis, tipos de dados,
+              operadores e expressões no ritmo da trilha de fundamentos.
             </p>
           </div>
 
@@ -138,7 +138,7 @@ export function ChallengesCatalogClient({ challenges }: ChallengesCatalogClientP
                 type="button"
                 onClick={() => setFilter(option.key)}
                 aria-pressed={active}
-                className={`inline-flex min-h-[36px] items-center gap-2 rounded-xl border px-3.5 py-1.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] cursor-pointer ${
+                className={`inline-flex min-h-[36px] cursor-pointer items-center gap-2 rounded-xl border px-3.5 py-1.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                   active
                     ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]'
                     : 'border-[var(--border)] bg-[var(--bg)] text-[var(--fg-muted)] hover:border-[var(--accent)]/60 hover:text-[var(--fg)]'

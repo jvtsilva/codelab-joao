@@ -91,27 +91,24 @@ export default function HomePage() {
 
                 <div className="overflow-x-auto px-4 py-4 font-mono text-xs leading-6 sm:text-[13px]">
                   <p className="text-[var(--fg-muted)]">
-                    <span className="text-[var(--accent)]">const</span>{' '}
-                    <span className="text-[var(--fg)]">nota</span> ={' '}
-                    <span className="text-amber-400">8</span>
+                    <span className="text-[var(--accent)]">//</span>{' '}
+                    <span className="text-[var(--fg-muted)]">node aula-01.js</span>
                   </p>
                   <p className="text-[var(--fg-muted)]">
-                    <span className="text-[var(--accent)]">if</span> (nota &gt;={' '}
-                    <span className="text-amber-400">7</span>) {'{'}
-                  </p>
-                  <p className="pl-4 text-[var(--fg-muted)]">
                     console.<span className="text-sky-400">log</span>(
-                    <span className="text-emerald-400">&quot;Aprovado no terminal!&quot;</span>)
+                    <span className="text-emerald-400">&quot;1. Pensar no passo a passo&quot;</span>)
                   </p>
                   <p className="text-[var(--fg-muted)]">
-                    {'}'} <span className="text-[var(--accent)]">else</span> {'{'}
-                  </p>
-                  <p className="pl-4 text-[var(--fg-muted)]">
                     console.<span className="text-sky-400">log</span>(
-                    <span className="text-emerald-400">&quot;Continue praticando&quot;</span>)
+                    <span className="text-emerald-400">&quot;2. Escrever o codigo&quot;</span>)
                   </p>
                   <p className="text-[var(--fg-muted)]">
-                    {'}'}
+                    console.<span className="text-sky-400">log</span>(
+                    <span className="text-emerald-400">&quot;3. Rodar no terminal&quot;</span>)
+                  </p>
+                  <p className="text-[var(--fg-muted)]">
+                    <span className="text-[var(--accent)]">//</span>{' '}
+                    <span className="text-emerald-400">pronto para executar</span>
                     <span
                       aria-hidden="true"
                       className="ml-1.5 inline-block h-3.5 w-2 translate-y-0.5 bg-[var(--accent)]"

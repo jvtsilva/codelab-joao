@@ -26,8 +26,8 @@ export const JS_CHALLENGES: JsChallenge[] = [
     number: 1,
     title: 'Par ou Ímpar',
     difficulty: 'Iniciante',
-    topic: 'Condicionais e Operadores',
-    summary: 'Identifique se um número inteiro é par ou ímpar.',
+    topic: 'Operadores Aritméticos e Relacionais',
+    summary: 'Identifique se um número inteiro é par ou ímpar usando resto da divisão.',
     statement:
       'Implemente a função `parOuImpar(numero)` que recebe um número inteiro e retorna `"par"` se ele for divisível por 2 ou `"ímpar"` caso contrário.',
     functionName: 'parOuImpar',
@@ -44,11 +44,116 @@ export const JS_CHALLENGES: JsChallenge[] = [
     ],
   },
   {
-    slug: 'maior-numero',
+    slug: 'resto-da-divisao',
     number: 2,
-    title: 'Maior Número do Array',
+    title: 'Dias Restantes Após Semanas',
     difficulty: 'Iniciante',
-    topic: 'Arrays e Laços',
+    topic: 'Operadores Aritméticos (%)',
+    summary: 'Descubra quantos dias sobram ao agrupar dias em semanas de 7 dias.',
+    statement:
+      'Implemente a função `diasRestantes(totalDias)` que recebe um número inteiro de dias e retorna quantos dias sobram após formar semanas completas de 7 dias.',
+    functionName: 'diasRestantes',
+    starterCode: `function diasRestantes(totalDias) {
+  // Escreva sua lógica aqui
+}
+`,
+    hint: 'O resto da divisão de totalDias por 7 responde exatamente quantos dias sobram.',
+    testCases: [
+      { label: '23 dias (3 semanas + 2 dias)', args: [23], expected: 2 },
+      { label: '14 dias exatos', args: [14], expected: 0 },
+      { label: '5 dias', args: [5], expected: 5 },
+    ],
+  },
+  {
+    slug: 'dentro-da-faixa',
+    number: 3,
+    title: 'Número Dentro da Faixa',
+    difficulty: 'Iniciante',
+    topic: 'Operadores Relacionais e Lógicos',
+    summary: 'Verifique se um número está entre um valor mínimo e um máximo (inclusive).',
+    statement:
+      'Implemente a função `dentroDaFaixa(valor, minimo, maximo)` que retorna `true` se `valor` for maior ou igual a `minimo` E menor ou igual a `maximo`, e `false` caso contrário.',
+    functionName: 'dentroDaFaixa',
+    starterCode: `function dentroDaFaixa(valor, minimo, maximo) {
+  // Escreva sua lógica aqui
+}
+`,
+    hint: 'Combine duas comparações com `&&`: `valor >= minimo && valor <= maximo`.',
+    testCases: [
+      { label: 'Valor no meio da faixa', args: [15, 10, 20], expected: true },
+      { label: 'Valor no limite mínimo', args: [10, 10, 20], expected: true },
+      { label: 'Valor fora da faixa', args: [25, 10, 20], expected: false },
+    ],
+  },
+  {
+    slug: 'media-duas-notas',
+    number: 4,
+    title: 'Média de Duas Notas',
+    difficulty: 'Iniciante',
+    topic: 'Expressões e Precedência',
+    summary: 'Calcule a média aritmética de duas notas respeitando a ordem de execução.',
+    statement:
+      'Implemente a função `mediaNotas(nota1, nota2)` que calcula e retorna a média aritmética simples entre `nota1` e `nota2`.',
+    functionName: 'mediaNotas',
+    starterCode: `function mediaNotas(nota1, nota2) {
+  // Escreva sua lógica aqui
+}
+`,
+    hint: 'Use parênteses para somar antes de dividir por 2: `(nota1 + nota2) / 2`.',
+    testCases: [
+      { label: 'Notas 8 e 6', args: [8, 6], expected: 7 },
+      { label: 'Notas decimais', args: [7.5, 8.5], expected: 8 },
+      { label: 'Notas iguais', args: [9, 9], expected: 9 },
+    ],
+  },
+  {
+    slug: 'classificar-nota',
+    number: 5,
+    title: 'Classificador de Nota',
+    difficulty: 'Iniciante',
+    topic: 'Condicionais e Comparações',
+    summary: 'Converta uma nota numérica na situação do estudante.',
+    statement:
+      'Implemente a função `classificarNota(nota)` que retorna `"Aprovado"` se `nota >= 7`, `"Recuperação"` se `nota >= 5` (e menor que 7) e `"Reprovado"` se `nota < 5`.',
+    functionName: 'classificarNota',
+    starterCode: `function classificarNota(nota) {
+  // Escreva sua lógica aqui
+}
+`,
+    hint: 'Teste primeiro `nota >= 7`, depois `nota >= 5`, e por fim retorne `"Reprovado"`.',
+    testCases: [
+      { label: 'Nota de aprovação', args: [7], expected: 'Aprovado' },
+      { label: 'Nota de recuperação', args: [5.5], expected: 'Recuperação' },
+      { label: 'Nota baixa', args: [4], expected: 'Reprovado' },
+    ],
+  },
+  {
+    slug: 'pode-entrar-evento',
+    number: 6,
+    title: 'Regra de Entrada com Bônus',
+    difficulty: 'Iniciante',
+    topic: 'Operadores Lógicos (&& e ||)',
+    summary: 'Combine idade, ingresso e convite VIP em uma expressão booleana.',
+    statement:
+      'Implemente a função `podeEntrar(idade, temIngresso, temConviteVip)` que retorna `true` se `idade >= 18` E (`temIngresso` OU `temConviteVip`). Caso contrário, retorna `false`.',
+    functionName: 'podeEntrar',
+    starterCode: `function podeEntrar(idade, temIngresso, temConviteVip) {
+  // Escreva sua lógica aqui
+}
+`,
+    hint: 'Use parênteses no OU: `idade >= 18 && (temIngresso || temConviteVip)`.',
+    testCases: [
+      { label: 'Maior de idade com convite VIP', args: [20, false, true], expected: true },
+      { label: 'Maior de idade sem ingresso e sem VIP', args: [22, false, false], expected: false },
+      { label: 'Menor de idade mesmo com ingresso', args: [16, true, true], expected: false },
+    ],
+  },
+  {
+    slug: 'maior-numero',
+    number: 7,
+    title: 'Maior Número do Array',
+    difficulty: 'Intermediário',
+    topic: 'Arrays e Comparação',
     summary: 'Encontre o maior valor dentro de uma lista de números.',
     statement:
       'Implemente a função `maiorNumero(numeros)` que recebe um array não vazio de números e retorna o maior valor encontrado.',
@@ -66,10 +171,10 @@ export const JS_CHALLENGES: JsChallenge[] = [
   },
   {
     slug: 'contar-vogais',
-    number: 3,
+    number: 8,
     title: 'Contador de Vogais',
-    difficulty: 'Iniciante',
-    topic: 'Strings e Loops',
+    difficulty: 'Intermediário',
+    topic: 'Strings e Repetição',
     summary: 'Conte quantas vogais existem em um texto, ignorando maiúsculas.',
     statement:
       'Implemente a função `contarVogais(texto)` que retorna a quantidade total de vogais (`a`, `e`, `i`, `o`, `u`) presentes em `texto`, sem diferenciar maiúsculas de minúsculas.',
@@ -88,9 +193,9 @@ export const JS_CHALLENGES: JsChallenge[] = [
   },
   {
     slug: 'calcular-media',
-    number: 4,
-    title: 'Média de Notas',
-    difficulty: 'Iniciante',
+    number: 9,
+    title: 'Média de Lista de Notas',
+    difficulty: 'Intermediário',
     topic: 'Acumulação e Divisão',
     summary: 'Calcule a média aritmética de uma lista de notas.',
     statement:
@@ -108,50 +213,8 @@ export const JS_CHALLENGES: JsChallenge[] = [
     ],
   },
   {
-    slug: 'contar-ocorrencias',
-    number: 5,
-    title: 'Contar Ocorrências na Lista',
-    difficulty: 'Iniciante',
-    topic: 'Arrays e Comparação',
-    summary: 'Descubra quantas vezes um valor específico aparece em um array.',
-    statement:
-      'Implemente a função `contarOcorrencias(itens, alvo)` que retorna quantas vezes `alvo` aparece exatamente (`===`) dentro de `itens`.',
-    functionName: 'contarOcorrencias',
-    starterCode: `function contarOcorrencias(itens, alvo) {
-  // Escreva sua lógica aqui
-}
-`,
-    hint: 'Crie um contador começando em `0` e incremente toda vez que `item === alvo`.',
-    testCases: [
-      { label: 'Valor repetido várias vezes', args: [['js', 'html', 'js', 'css', 'js'], 'js'], expected: 3 },
-      { label: 'Valor aparece uma vez', args: [[1, 2, 3, 4], 3], expected: 1 },
-      { label: 'Valor ausente', args: [['a', 'b'], 'z'], expected: 0 },
-    ],
-  },
-  {
-    slug: 'classificar-nota',
-    number: 6,
-    title: 'Classificador de Nota',
-    difficulty: 'Iniciante',
-    topic: 'Condicionais encadeadas',
-    summary: 'Converta uma nota numérica na situação do estudante.',
-    statement:
-      'Implemente a função `classificarNota(nota)` que retorna `"Aprovado"` se `nota >= 7`, `"Recuperação"` se `nota >= 5` (e menor que 7) e `"Reprovado"` se `nota < 5`.',
-    functionName: 'classificarNota',
-    starterCode: `function classificarNota(nota) {
-  // Escreva sua lógica aqui
-}
-`,
-    hint: 'Teste primeiro `nota >= 7`, depois `nota >= 5`, e por fim retorne `"Reprovado"`.',
-    testCases: [
-      { label: 'Nota de aprovação', args: [7], expected: 'Aprovado' },
-      { label: 'Nota de recuperação', args: [5.5], expected: 'Recuperação' },
-      { label: 'Nota baixa', args: [4], expected: 'Reprovado' },
-    ],
-  },
-  {
     slug: 'somar-pares',
-    number: 7,
+    number: 10,
     title: 'Soma dos Números Pares',
     difficulty: 'Intermediário',
     topic: 'Filtro e Acumulação',
@@ -168,125 +231,6 @@ export const JS_CHALLENGES: JsChallenge[] = [
       { label: 'Mistura de pares e ímpares', args: [[1, 2, 3, 4, 5, 6]], expected: 12 },
       { label: 'Apenas ímpares', args: [[1, 3, 5]], expected: 0 },
       { label: 'Array vazio', args: [[]], expected: 0 },
-    ],
-  },
-  {
-    slug: 'palindromo',
-    number: 8,
-    title: 'Detector de Palíndromo',
-    difficulty: 'Intermediário',
-    topic: 'Manipulação de Strings',
-    summary: 'Verifique se uma palavra se lê igual de trás para frente.',
-    statement:
-      'Implemente a função `ehPalindromo(palavra)` que retorna `true` se `palavra` for um palíndromo (ignorando letras maiúsculas e espaços nas extremidades) e `false` caso contrário.',
-    functionName: 'ehPalindromo',
-    starterCode: `function ehPalindromo(palavra) {
-  // Escreva sua lógica aqui
-}
-`,
-    hint: 'Normalize com `.trim().toLowerCase()` e compare a string com ela invertida (`split("").reverse().join("")`).',
-    testCases: [
-      { label: 'Palíndromo clássico', args: ['arara'], expected: true },
-      { label: 'Com letras maiúsculas e espaços', args: ['  Ana  '], expected: true },
-      { label: 'Não é palíndromo', args: ['codigo'], expected: false },
-    ],
-  },
-  {
-    slug: 'remover-duplicados',
-    number: 9,
-    title: 'Remover Valores Duplicados',
-    difficulty: 'Intermediário',
-    topic: 'Arrays e Inclusão',
-    summary: 'Retorne um novo array mantendo apenas a primeira ocorrência de cada item.',
-    statement:
-      'Implemente a função `removerDuplicados(itens)` que recebe um array e retorna um novo array sem elementos repetidos, preservando a ordem original.',
-    functionName: 'removerDuplicados',
-    starterCode: `function removerDuplicados(itens) {
-  // Escreva sua lógica aqui
-}
-`,
-    hint: 'Crie um array resultado vazio e só adicione um item com `.push(item)` se ele ainda não estiver lá (`.includes(item)`).',
-    testCases: [
-      { label: 'Lista com repetições', args: [[1, 2, 2, 3, 1, 4]], expected: [1, 2, 3, 4] },
-      { label: 'Strings repetidas', args: [['a', 'b', 'a']], expected: ['a', 'b'] },
-      { label: 'Array vazio', args: [[]], expected: [] },
-    ],
-  },
-  {
-    slug: 'inverter-array',
-    number: 10,
-    title: 'Inverter Lista Sem Mutar',
-    difficulty: 'Intermediário',
-    topic: 'Índices e Cópia Segura',
-    summary: 'Monte um novo array com os elementos na ordem inversa.',
-    statement:
-      'Implemente a função `inverterArray(itens)` que retorna um novo array com os elementos de `itens` na ordem inversa, sem alterar o array original.',
-    functionName: 'inverterArray',
-    starterCode: `function inverterArray(itens) {
-  // Escreva sua lógica aqui
-}
-`,
-    hint: 'Percorra de `itens.length - 1` até `0` e vá colocando cada elemento em um novo array.',
-    testCases: [
-      { label: 'Lista de números', args: [[1, 2, 3, 4]], expected: [4, 3, 2, 1] },
-      { label: 'Lista de palavras', args: [['inicio', 'meio', 'fim']], expected: ['fim', 'meio', 'inicio'] },
-      { label: 'Array vazio', args: [[]], expected: [] },
-    ],
-  },
-  {
-    slug: 'total-concluidos',
-    number: 11,
-    title: 'Somar XP de Aulas Concluídas',
-    difficulty: 'Intermediário',
-    topic: 'Arrays de Objetos',
-    summary: 'Filtre objetos por propriedade booleana e some um campo numérico.',
-    statement:
-      'Implemente a função `somarXpConcluido(aulas)` que recebe um array de objetos no formato `{ titulo, xp, concluida }` e retorna a soma de `xp` apenas das aulas com `concluida === true`.',
-    functionName: 'somarXpConcluido',
-    starterCode: `function somarXpConcluido(aulas) {
-  // Escreva sua lógica aqui
-}
-`,
-    hint: 'A cada item do array, verifique `if (aula.concluida)` antes de somar `aula.xp`.',
-    testCases: [
-      {
-        label: 'Aulas mistas',
-        args: [
-          [
-            { titulo: 'Variáveis', xp: 50, concluida: true },
-            { titulo: 'Loops', xp: 80, concluida: false },
-            { titulo: 'Funções', xp: 70, concluida: true },
-          ],
-        ],
-        expected: 120,
-      },
-      {
-        label: 'Nenhuma concluída',
-        args: [[{ titulo: 'Lógica', xp: 40, concluida: false }]],
-        expected: 0,
-      },
-      { label: 'Lista vazia', args: [[]], expected: 0 },
-    ],
-  },
-  {
-    slug: 'contar-palavras',
-    number: 12,
-    title: 'Contador de Palavras',
-    difficulty: 'Intermediário',
-    topic: 'Strings e Limpeza de Entrada',
-    summary: 'Conte quantas palavras existem em uma frase ignorando espaços sobrando.',
-    statement:
-      'Implemente a função `contarPalavras(frase)` que retorna o número de palavras em `frase`, ignorando espaços extras no início, no fim ou entre palavras. Se `frase` estiver vazia ou só com espaços, retorne `0`.',
-    functionName: 'contarPalavras',
-    starterCode: `function contarPalavras(frase) {
-  // Escreva sua lógica aqui
-}
-`,
-    hint: 'Use `.trim()` primeiro; se ficar vazio (`""`), retorne `0`. Caso contrário, separe por um ou mais espaços com `.split(/\\s+/)`.',
-    testCases: [
-      { label: 'Frase normal', args: ['Aprender logica no terminal'], expected: 4 },
-      { label: 'Espaços extras nas pontas e no meio', args: ['  ola   mundo   js  '], expected: 3 },
-      { label: 'Apenas espaços', args: ['    '], expected: 0 },
     ],
   },
 ]

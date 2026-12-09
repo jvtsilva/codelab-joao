@@ -34,6 +34,22 @@ function writeLocalCompletedLessons(lessonIds: string[]): void {
   }
 }
 
+function renderFormattedBody(text: string) {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g)
+
+  return parts.map((part, index) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      return (
+        <strong key={index} className="font-semibold text-[var(--fg)]">
+          {part.slice(2, -2)}
+        </strong>
+      )
+    }
+
+    return <span key={index}>{part}</span>
+  })
+}
+
 export function LessonPlayerClient({ lesson }: LessonPlayerClientProps) {
   const sections = Array.isArray(lesson.sections) ? lesson.sections : []
 
@@ -214,6 +230,16 @@ export function LessonPlayerClient({ lesson }: LessonPlayerClientProps) {
 
       {/* Cabeçalho direto da aula */}
       <header className="min-w-0 space-y-2 border-b border-[var(--border)] pb-4 sm:pb-5">
+        <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-[var(--fg-muted)]">
+          <span>{lesson.module}</span>
+          {lesson.duration && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>{lesson.duration}</span>
+            </>
+          )}
+        </div>
+
         <h1 className="break-words text-xl font-bold tracking-tight text-[var(--fg)] sm:text-3xl">
           {lesson.title}
         </h1>
@@ -231,7 +257,7 @@ export function LessonPlayerClient({ lesson }: LessonPlayerClientProps) {
           {sections.map((section, idx) => (
             <section
               key={`${lesson.slug}-section-${idx}`}
-              className="min-w-0 rounded-2xl border border-[var(--border)] bg-[var(--bg)]/60 p-4 sm:p-6 shadow-xs"
+              className="min-w-0 rounded-2xl border border-[var(--border)] bg-[var(--bg)]/60 p-4 shadow-xs sm:p-6"
             >
               {section.heading && (
                 <h2 className="mb-3 min-w-0 break-words text-base font-semibold leading-snug tracking-tight text-[var(--fg)] sm:text-lg">
@@ -240,8 +266,8 @@ export function LessonPlayerClient({ lesson }: LessonPlayerClientProps) {
               )}
 
               {section.body && (
-                <p className="min-w-0 break-words text-sm leading-relaxed text-[var(--fg-muted)] sm:text-[15px]">
-                  {section.body}
+                <p className="min-w-0 whitespace-pre-line break-words text-sm leading-relaxed text-[var(--fg-muted)] sm:text-[15px]">
+                  {renderFormattedBody(section.body)}
                 </p>
               )}
 
