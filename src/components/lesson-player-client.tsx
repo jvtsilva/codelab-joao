@@ -368,7 +368,7 @@ function WordSearchWidget({
   const colCount = activeGrid[0]?.length ?? 8
 
   return (
-    <div className="mt-4 space-y-3 rounded-xl border border-fuchsia-500/35 bg-[var(--bg)]/80 p-4">
+    <div className="mt-4 min-w-0 space-y-3 rounded-xl border border-fuchsia-500/35 bg-[var(--bg)]/80 p-3 sm:p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-mono text-xs text-[var(--fg-muted)]">Palavras:</span>
@@ -417,7 +417,7 @@ function WordSearchWidget({
       </p>
 
       <div
-        className="grid w-fit gap-1.5"
+        className="grid w-full max-w-[360px] gap-1 sm:max-w-[400px] sm:gap-1.5"
         style={{ gridTemplateColumns: `repeat(${colCount}, minmax(0, 1fr))` }}
       >
         {activeGrid.map((row, r) =>
@@ -429,7 +429,7 @@ function WordSearchWidget({
                 key={key}
                 type="button"
                 onClick={() => handleToggleCell(r, c)}
-                className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border font-mono text-sm font-bold sm:h-10 sm:w-10 ${
+                className={`flex aspect-square w-full min-w-0 cursor-pointer items-center justify-center rounded-md border font-mono text-xs font-bold sm:rounded-lg sm:text-sm ${
                   active
                     ? 'border-fuchsia-500 bg-fuchsia-500/25 text-[var(--fg)]'
                     : 'border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--fg)] hover:border-fuchsia-500/60'
