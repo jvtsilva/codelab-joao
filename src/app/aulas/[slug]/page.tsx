@@ -1,4 +1,5 @@
 import { Suspense } from 'react'
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { LESSONS, getLessonBySlug } from '@/lib/lessons'
 import { LessonPlayerClient } from '@/components/lesson-player-client'
@@ -34,6 +35,14 @@ export default function AulaPage({ params }: AulaPageProps) {
             <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
             Codelab João · Aula
           </span>
+
+          <Link
+            href="/aulas"
+            className="inline-flex min-h-[34px] items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-1 text-xs font-medium text-[var(--fg-muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--fg)]"
+          >
+            <span aria-hidden="true">←</span>
+            <span>Todas as aulas</span>
+          </Link>
         </div>
 
         <Suspense
