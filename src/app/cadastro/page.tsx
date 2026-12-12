@@ -58,9 +58,6 @@ function CadastroFormContent() {
   const widgetIdRef = useRef<string | null>(null)
 
   useEffect(() => {
-    setLoadingEmail(false)
-    setLoadingGoogle(false)
-
     const handlePageShow = () => {
       setLoadingEmail(false)
       setLoadingGoogle(false)
@@ -156,7 +153,6 @@ function CadastroFormContent() {
         window.turnstile.remove(widgetIdRef.current)
         widgetIdRef.current = null
       }
-      setTurnstileToken('')
     }
   }, [mode, checkingSession, turnstileSiteKey])
 
@@ -482,6 +478,7 @@ function CadastroFormContent() {
                 onClick={() => {
                   setError(null)
                   setLoadingEmail(false)
+                  setTurnstileToken('')
                   setMode('email')
                 }}
                 className="flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-xl bg-[var(--accent)] px-4 py-3 text-sm font-semibold text-[var(--accent-fg)] shadow-lg shadow-[var(--accent)]/20 transition-transform duration-150 hover:-translate-y-0.5 hover:bg-[var(--accent-hover)] hover:shadow-xl hover:shadow-[var(--accent)]/30 active:translate-y-0 active:scale-[0.99] disabled:opacity-60 cursor-pointer"
@@ -529,6 +526,7 @@ function CadastroFormContent() {
                   onClick={() => {
                     setError(null)
                     setLoadingEmail(false)
+                    setTurnstileToken('')
                     setMode('options')
                   }}
                   className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-2.5 py-1 font-mono text-xs text-[var(--fg-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent)] disabled:opacity-50 cursor-pointer"

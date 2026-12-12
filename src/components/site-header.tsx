@@ -40,10 +40,6 @@ function SiteHeaderShell({
     }
   }, [isInteractive])
 
-  useEffect(() => {
-    setMenuOpen(false)
-  }, [pathname])
-
   if (pathname === '/login' || pathname === '/cadastro') {
     return null
   }

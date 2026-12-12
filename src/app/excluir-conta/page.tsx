@@ -6,6 +6,10 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { ThemeToggle } from '@/components/theme-toggle'
 
+const LESSONS_STORAGE_KEY = 'codelab_joao_aulas_concluidas_v1'
+const CHALLENGES_STORAGE_KEY = 'codelab_joao_desafios_concluidos_v1'
+const PROGRESS_UPDATED_EVENT = 'codelab-progress-updated'
+
 export default function ExcluirContaPage() {
   const router = useRouter()
   const [confirmText, setConfirmText] = useState('')
@@ -30,12 +34,12 @@ export default function ExcluirContaPage() {
 
     if (!session?.access_token) {
       setSubmitting(false)
-      router.replace('/login')
+      router.replace('/login?next=%2Fexcluir-conta')
       return
     }
 
     const response = await fetch('/api/account/delete', {
-      method: 'POST',
+      method: 'DELETE',
       headers: {
         Authorization: `Bearer ${session.access_token}`,
       },
@@ -48,9 +52,17 @@ export default function ExcluirContaPage() {
       return
     }
 
+    try {
+      window.localStorage.removeItem(LESSONS_STORAGE_KEY)
+      window.localStorage.removeItem(CHALLENGES_STORAGE_KEY)
+      window.dispatchEvent(new Event(PROGRESS_UPDATED_EVENT))
+    } catch {
+      // Ignora erro de acesso ao localStorage
+    }
+
     // A conta e seus tokens já foram removidos no servidor; limpa só a sessão local
     await supabase.auth.signOut({ scope: 'local' }).catch(() => null)
-    router.replace('/')
+    router.replace('/cadastro?status=conta-excluida')
     router.refresh()
   }
 
@@ -72,8 +84,8 @@ export default function ExcluirContaPage() {
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-[var(--fg-muted)]">
             Essa ação remove sua conta de acesso, encerra sessões ativas e apaga o histórico
-            salvo em <code className="font-mono text-xs text-[var(--fg)]">user_progress</code> de
-            forma permanente. Em caso de dúvida sobre dados pessoais, fale com{' '}
+            salvo de aulas e desafios de forma permanente. Em caso de dúvida sobre dados
+            pessoais, fale com{' '}
             <span className="font-mono text-xs text-[var(--fg)]">codelab.joao@gmail.com</span>.
           </p>
         </div>
@@ -88,7 +100,7 @@ export default function ExcluirContaPage() {
             />
             <span>
               Entendo que a exclusão é irreversível, encerrará o acesso em todos os dispositivos e
-              apagará meu progresso nas aulas do Codelab João.
+              apagará meu progresso de aulas e desafios no Codelab João.
             </span>
           </label>
 

@@ -35,7 +35,7 @@ export default function PrivacidadePage() {
                 <h1 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-[var(--fg)]">
                   Política de Privacidade
                 </h1>
-                <p className="mt-2 text-xs font-mono">Última atualização: Novembro de 2026</p>
+                <p className="mt-2 text-xs font-mono">Última atualização: Dezembro de 2026</p>
               </div>
 
               <section className="space-y-3">
@@ -58,8 +58,11 @@ export default function PrivacidadePage() {
                     essenciais da conta.
                   </li>
                   <li>
-                    <strong className="text-[var(--fg)]">Histórico de aulas concluídas:</strong>{' '}
-                    armazenado para acompanhar sua evolução nos módulos.
+                    <strong className="text-[var(--fg)]">
+                      Histórico de aulas e desafios concluídos:
+                    </strong>{' '}
+                    armazenado localmente no navegador e sincronizado na sua conta quando você está
+                    autenticado para acompanhar sua evolução na plataforma.
                   </li>
                   <li>
                     <strong className="text-[var(--fg)]">Dados técnicos de segurança:</strong>{' '}

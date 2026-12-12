@@ -8,6 +8,7 @@ import { LESSONS, type Lesson, type LessonSection } from '@/lib/lessons'
 
 const LESSONS_STORAGE_KEY = 'codelab_joao_aulas_concluidas_v1'
 const DRAFTS_STORAGE_KEY = 'codelab_joao_rascunhos_desafios_v1'
+const PROGRESS_UPDATED_EVENT = 'codelab-progress-updated'
 
 interface LessonPlayerClientProps {
   lesson: Lesson
@@ -29,7 +30,9 @@ function readLocalCompletedLessons(): string[] {
 function writeLocalCompletedLessons(lessonIds: string[]): void {
   if (typeof window === 'undefined') return
   try {
-    window.localStorage.setItem(LESSONS_STORAGE_KEY, JSON.stringify(Array.from(new Set(lessonIds))))
+    const normalized = Array.from(new Set(lessonIds))
+    window.localStorage.setItem(LESSONS_STORAGE_KEY, JSON.stringify(normalized))
+    window.dispatchEvent(new Event(PROGRESS_UPDATED_EVENT))
   } catch {
     // Ignora erro de acesso ao localStorage
   }
@@ -287,13 +290,6 @@ function WordSearchWidget({
   const [selected, setSelected] = useState<string[]>([])
   const [foundWords, setFoundWords] = useState<string[]>([])
 
-  useEffect(() => {
-    setHardMode(false)
-    setActiveGrid(baseGrid)
-    setSelected([])
-    setFoundWords([])
-  }, [grid, targets])
-
   function evaluateWords(selectedKeys: string[], currentGrid = activeGrid) {
     const coords = new Set(selectedKeys)
     const rows = currentGrid.length
@@ -470,7 +466,9 @@ function InteractiveSectionBlock({
   const [fillInput, setFillInput] = useState('')
   const [fillChecked, setFillChecked] = useState<boolean | null>(null)
   const [guessedLetters, setGuessedLetters] = useState<string[]>([])
-  const [orderedSteps, setOrderedSteps] = useState<string[]>([])
+  const [orderedSteps, setOrderedSteps] = useState<string[]>(() =>
+    section.order?.steps ? [...section.order.steps] : []
+  )
   const [orderFeedback, setOrderFeedback] = useState<string | null>(null)
   const [pickedBugLine, setPickedBugLine] = useState<number | null>(null)
   const [simulatedLines, setSimulatedLines] = useState<string[] | null>(null)
@@ -483,26 +481,6 @@ function InteractiveSectionBlock({
   const [selectedPredict, setSelectedPredict] = useState<number | null>(null)
   const [selectedTf, setSelectedTf] = useState<boolean | null>(null)
   const [pickedChip, setPickedChip] = useState<string | null>(null)
-
-  useEffect(() => {
-    setSelectedQuiz(null)
-    setFillInput('')
-    setFillChecked(null)
-    setGuessedLetters([])
-    setOrderedSteps(section.order?.steps ? [...section.order.steps] : [])
-    setOrderFeedback(null)
-    setPickedBugLine(null)
-    setSimulatedLines(null)
-    setRevealedHints(0)
-    setConnectedBlocks([])
-    setBlocksFeedback(null)
-    setPickedLeft(null)
-    setMatchedLefts([])
-    setMatchError(null)
-    setSelectedPredict(null)
-    setSelectedTf(null)
-    setPickedChip(null)
-  }, [sectionKey, section.order?.steps])
 
   const hintsList = Array.isArray(section.hints) ? section.hints : []
   const previewLines = Array.isArray(section.consolePreview) ? section.consolePreview : []
@@ -693,52 +671,55 @@ function InteractiveSectionBlock({
         </div>
       )}
 
-      {section.kind === 'chips' && section.chips && (
-        <div className="mt-4 space-y-3 rounded-xl border border-emerald-500/35 bg-[var(--bg)]/75 p-3.5">
-          <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-2 font-mono text-xs text-[var(--fg)] sm:text-sm">
-            {section.chips.promptBefore && <span>{section.chips.promptBefore}</span>}
-            <span className="rounded-md border border-emerald-500/50 bg-emerald-500/15 px-2.5 py-0.5 font-bold">
-              {pickedChip ?? '___'}
-            </span>
-            {section.chips.promptAfter && <span>{section.chips.promptAfter}</span>}
-          </div>
+      {section.kind === 'chips' && section.chips && (() => {
+        const chipConfig = section.chips
+        return (
+          <div className="mt-4 space-y-3 rounded-xl border border-emerald-500/35 bg-[var(--bg)]/75 p-3.5">
+            <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-2 font-mono text-xs text-[var(--fg)] sm:text-sm">
+              {chipConfig.promptBefore && <span>{chipConfig.promptBefore}</span>}
+              <span className="rounded-md border border-emerald-500/50 bg-emerald-500/15 px-2.5 py-0.5 font-bold">
+                {pickedChip ?? '___'}
+              </span>
+              {chipConfig.promptAfter && <span>{chipConfig.promptAfter}</span>}
+            </div>
 
-          <div className="flex flex-wrap gap-2">
-            {section.chips.choices.map((chip) => {
-              const active = pickedChip === chip
-              return (
-                <button
-                  key={chip}
-                  type="button"
-                  onClick={() => {
-                    setPickedChip(chip)
-                    onActivityDone(
-                      sectionKey,
-                      chip.toLowerCase() === section.chips!.answer.toLowerCase()
-                    )
-                  }}
-                  className={`cursor-pointer rounded-xl border px-3.5 py-1.5 font-mono text-xs font-semibold sm:text-sm ${
-                    active
-                      ? 'border-emerald-500 bg-emerald-500/25 text-[var(--fg)]'
-                      : 'border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--fg)] hover:border-emerald-500/60'
-                  }`}
-                >
-                  {chip}
-                </button>
-              )
-            })}
-          </div>
+            <div className="flex flex-wrap gap-2">
+              {chipConfig.choices.map((chip) => {
+                const active = pickedChip === chip
+                return (
+                  <button
+                    key={chip}
+                    type="button"
+                    onClick={() => {
+                      setPickedChip(chip)
+                      onActivityDone(
+                        sectionKey,
+                        chip.toLowerCase() === chipConfig.answer.toLowerCase()
+                      )
+                    }}
+                    className={`cursor-pointer rounded-xl border px-3.5 py-1.5 font-mono text-xs font-semibold sm:text-sm ${
+                      active
+                        ? 'border-emerald-500 bg-emerald-500/25 text-[var(--fg)]'
+                        : 'border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--fg)] hover:border-emerald-500/60'
+                    }`}
+                  >
+                    {chip}
+                  </button>
+                )
+              })}
+            </div>
 
-          {pickedChip !== null && (
-            <p className="rounded-lg border border-[var(--border)] bg-[var(--bg)]/85 px-3 py-2 text-xs text-[var(--fg-muted)]">
-              {pickedChip.toLowerCase() === section.chips.answer.toLowerCase()
-                ? 'Ficha certa! '
-                : `Tente outra ficha (resposta: ${section.chips.answer}). `}
-              {section.chips.explanation}
-            </p>
-          )}
-        </div>
-      )}
+            {pickedChip !== null && (
+              <p className="rounded-lg border border-[var(--border)] bg-[var(--bg)]/85 px-3 py-2 text-xs text-[var(--fg-muted)]">
+                {pickedChip.toLowerCase() === chipConfig.answer.toLowerCase()
+                  ? 'Ficha certa! '
+                  : `Tente outra ficha (resposta: ${chipConfig.answer}). `}
+                {chipConfig.explanation}
+              </p>
+            )}
+          </div>
+        )
+      })()}
 
       {section.kind === 'blocks' && section.blocks && (
         <div className="mt-4 space-y-3 rounded-xl border border-lime-500/35 bg-[var(--bg)]/75 p-3.5">
@@ -934,240 +915,247 @@ function InteractiveSectionBlock({
         </div>
       )}
 
-      {section.kind === 'bug' && section.bug && (
-        <div className="mt-4 space-y-3 rounded-xl border border-orange-500/35 bg-[var(--bg)]/75 p-3.5">
-          <p className="text-xs font-medium text-[var(--fg-muted)]">
-            Clique na linha que tem o bug:
-          </p>
-          <div className="space-y-1.5 font-mono text-xs sm:text-sm">
-            {section.bug.lines.map((line, i) => {
-              const isPicked = pickedBugLine === i
-              const isBug = i === section.bug?.bugLineIndex
-              let cls =
-                'border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--fg)] hover:border-orange-500/70'
-              if (pickedBugLine !== null) {
-                if (isBug && isPicked) {
-                  cls = 'border-emerald-500 bg-emerald-500/15 text-[var(--fg)]'
-                } else if (isPicked) {
-                  cls = 'border-rose-500 bg-rose-500/15 text-[var(--fg)]'
-                }
-              }
-              return (
-                <button
-                  key={i}
-                  type="button"
-                  onClick={() => {
-                    setPickedBugLine(i)
-                    onActivityDone(sectionKey, i === section.bug?.bugLineIndex)
-                  }}
-                  className={`flex w-full cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-left ${cls}`}
-                >
-                  <span className="text-[11px] text-[var(--fg-muted)]">{i + 1}</span>
-                  <span>{line}</span>
-                </button>
-              )
-            })}
-          </div>
-          {pickedBugLine !== null && (
-            <p className="rounded-lg border border-[var(--border)] bg-[var(--bg)]/85 px-3 py-2 text-xs text-[var(--fg-muted)]">
-              {pickedBugLine === section.bug.bugLineIndex
-                ? 'Bug encontrado! '
-                : 'Essa linha está ok — tente outra. '}
-              {section.bug.explanation}
+      {section.kind === 'bug' && section.bug && (() => {
+        const bugConfig = section.bug
+        const hasValidBugLine =
+          bugConfig.bugLineIndex >= 0 && bugConfig.bugLineIndex < bugConfig.lines.length
+        return (
+          <div className="mt-4 space-y-3 rounded-xl border border-orange-500/35 bg-[var(--bg)]/75 p-3.5">
+            <p className="text-xs font-medium text-[var(--fg-muted)]">
+              Clique na linha que tem o bug:
             </p>
-          )}
-        </div>
-      )}
+            <div className="space-y-1.5 font-mono text-xs sm:text-sm">
+              {bugConfig.lines.map((line, i) => {
+                const isPicked = pickedBugLine === i
+                const isBug = hasValidBugLine && i === bugConfig.bugLineIndex
+                let cls =
+                  'border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--fg)] hover:border-orange-500/70'
+                if (pickedBugLine !== null) {
+                  if (isBug && isPicked) {
+                    cls = 'border-emerald-500 bg-emerald-500/15 text-[var(--fg)]'
+                  } else if (isPicked) {
+                    cls = 'border-rose-500 bg-rose-500/15 text-[var(--fg)]'
+                  }
+                }
+                return (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => {
+                      setPickedBugLine(i)
+                      onActivityDone(sectionKey, hasValidBugLine && i === bugConfig.bugLineIndex)
+                    }}
+                    className={`flex w-full cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-left ${cls}`}
+                  >
+                    <span className="text-[11px] text-[var(--fg-muted)]">{i + 1}</span>
+                    <span>{line}</span>
+                  </button>
+                )
+              })}
+            </div>
+            {pickedBugLine !== null && (
+              <p className="rounded-lg border border-[var(--border)] bg-[var(--bg)]/85 px-3 py-2 text-xs text-[var(--fg-muted)]">
+                {hasValidBugLine && pickedBugLine === bugConfig.bugLineIndex
+                  ? 'Bug encontrado! '
+                  : 'Essa linha está ok — tente outra. '}
+                {bugConfig.explanation}
+              </p>
+            )}
+          </div>
+        )
+      })()}
 
       {section.kind === 'wordsearch' && (
         <WordSearchWidget
+          key={`${sectionKey}::${JSON.stringify(section.wordsearch?.targets ?? [])}`}
           grid={section.wordsearch?.grid}
           targets={section.wordsearch?.targets}
           onSolvedChange={(solved) => onActivityDone(sectionKey, solved)}
         />
       )}
 
-      {section.kind === 'quiz' && section.quiz && (
-        <div className="mt-4 space-y-3 rounded-xl border border-violet-500/35 bg-[var(--bg)]/75 p-3.5">
-          <p className="text-sm font-semibold text-[var(--fg)]">{section.quiz.question}</p>
-          <div className="space-y-2">
-            {section.quiz.options.map((opt, i) => {
-              const isPicked = selectedQuiz === i
-              const isRight = i === section.quiz?.correctIndex
-              let style =
-                'border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--fg)] hover:border-violet-500/70'
-              if (selectedQuiz !== null) {
-                if (isRight) {
-                  style = 'border-emerald-500 bg-emerald-500/15 text-[var(--fg)]'
-                } else if (isPicked) {
-                  style = 'border-rose-500 bg-rose-500/15 text-[var(--fg)]'
+      {section.kind === 'quiz' && section.quiz && (() => {
+        const quizConfig = section.quiz
+        const hasValidAnswer =
+          quizConfig.correctIndex >= 0 && quizConfig.correctIndex < quizConfig.options.length
+        return (
+          <div className="mt-4 space-y-3 rounded-xl border border-violet-500/35 bg-[var(--bg)]/75 p-3.5">
+            <p className="text-sm font-semibold text-[var(--fg)]">{quizConfig.question}</p>
+            <div className="space-y-2">
+              {quizConfig.options.map((opt, i) => {
+                const isPicked = selectedQuiz === i
+                const isRight = hasValidAnswer && i === quizConfig.correctIndex
+                let style =
+                  'border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--fg)] hover:border-violet-500/70'
+                if (selectedQuiz !== null) {
+                  if (isRight) {
+                    style = 'border-emerald-500 bg-emerald-500/15 text-[var(--fg)]'
+                  } else if (isPicked) {
+                    style = 'border-rose-500 bg-rose-500/15 text-[var(--fg)]'
+                  }
                 }
-              }
-              return (
-                <button
-                  key={i}
-                  type="button"
-                  onClick={() => {
-                    setSelectedQuiz(i)
-                    onActivityDone(sectionKey, i === section.quiz?.correctIndex)
-                  }}
-                  className={`w-full cursor-pointer rounded-xl border px-3.5 py-2.5 text-left text-xs font-medium sm:text-sm ${style}`}
-                >
-                  {opt}
-                </button>
-              )
-            })}
-          </div>
-          {selectedQuiz !== null && (
-            <p className="rounded-lg border border-[var(--border)] bg-[var(--bg)]/85 px-3 py-2 text-xs text-[var(--fg-muted)]">
-              {selectedQuiz === section.quiz.correctIndex ? 'Acertou! ' : 'Quase: '}
-              {section.quiz.explanation}
-            </p>
-          )}
-        </div>
-      )}
-
-      {section.kind === 'fill' && section.fill && (
-        <div className="mt-4 space-y-2.5 rounded-xl border border-emerald-500/35 bg-[var(--bg)]/75 p-3.5">
-          <p className="text-xs text-[var(--fg-muted)]">Dica: {section.fill.hint}</p>
-          <div className="flex flex-wrap items-center gap-2 font-mono text-xs sm:text-sm">
-            {section.fill.promptBefore && (
-              <span className="text-[var(--fg)]">{section.fill.promptBefore}</span>
-            )}
-            <input
-              type="text"
-              value={fillInput}
-              onChange={(e) => {
-                setFillInput(e.target.value)
-                setFillChecked(null)
-              }}
-              placeholder="digite aqui"
-              className="w-32 rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-[var(--fg)] focus:border-emerald-500 focus:outline-none"
-            />
-            {section.fill.promptAfter && (
-              <span className="text-[var(--fg)]">{section.fill.promptAfter}</span>
-            )}
-            <button
-              type="button"
-              onClick={() => {
-                const ok =
-                  fillInput.trim().toLowerCase() === section.fill!.answer.toLowerCase()
-                setFillChecked(ok)
-                onActivityDone(sectionKey, ok)
-              }}
-              className="cursor-pointer rounded-lg border border-emerald-500/50 bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-[var(--fg)] hover:bg-emerald-500/25"
-            >
-              Conferir
-            </button>
-          </div>
-          {fillChecked !== null && (
-            <p className="text-xs font-medium text-[var(--fg-muted)]">
-              {fillChecked
-                ? 'Mandou bem, resposta exata!'
-                : `Tente de novo (resposta: ${section.fill.answer}).`}
-            </p>
-          )}
-        </div>
-      )}
-
-      {section.kind === 'hangman' && section.hangman && (
-        <div className="mt-4 space-y-3 rounded-xl border border-cyan-500/35 bg-[var(--bg)]/75 p-3.5">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--fg-muted)]">
-            <span>Dica: {section.hangman.clue}</span>
-            <span className="font-mono">
-              Erros:{' '}
-              {
-                guessedLetters.filter(
-                  (l) => !section.hangman!.word.toUpperCase().includes(l)
-                ).length
-              }
-              /{section.hangman.maxMistakes ?? 5}
-            </span>
-          </div>
-
-          {(() => {
-            const target = section.hangman!.word.toUpperCase()
-            const maxMistakes = section.hangman!.maxMistakes ?? 5
-            const mistakes = guessedLetters.filter((l) => !target.includes(l)).length
-            const won = target.split('').every((ch) => guessedLetters.includes(ch))
-            const lost = mistakes >= maxMistakes && !won
-
-            return (
-              <>
-                <div className="flex flex-wrap gap-2 font-mono text-base font-bold sm:text-lg">
-                  {target.split('').map((ch, i) => {
-                    const revealed = guessedLetters.includes(ch) || lost
-                    return (
-                      <span
-                        key={i}
-                        className="inline-flex h-9 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--fg)]"
-                      >
-                        {revealed ? ch : '_'}
-                      </span>
-                    )
-                  })}
-                </div>
-
-                {won && (
-                  <p className="text-xs font-semibold text-[var(--success)]">
-                    Palavra descoberta: {target}!
-                  </p>
-                )}
-                {lost && (
-                  <p className="text-xs font-semibold text-rose-500">
-                    Fim das tentativas — a palavra era {target}.
-                  </p>
-                )}
-
-                <div className="flex flex-wrap gap-1.5">
-                  {ALPHABET.map((letter) => {
-                    const used = guessedLetters.includes(letter)
-                    const hit = used && target.includes(letter)
-                    const miss = used && !target.includes(letter)
-                    return (
-                      <button
-                        key={letter}
-                        type="button"
-                        disabled={used || won || lost}
-                        onClick={() => {
-                          const next = [...guessedLetters, letter]
-                          setGuessedLetters(next)
-                          const nowWon = target
-                            .split('')
-                            .every((ch) => next.includes(ch))
-                          if (nowWon) onActivityDone(sectionKey, true)
-                        }}
-                        className={`h-7 w-7 cursor-pointer rounded-md border font-mono text-xs font-semibold disabled:cursor-default ${
-                          hit
-                            ? 'border-emerald-500 bg-emerald-500/20 text-[var(--fg)]'
-                            : miss
-                              ? 'border-rose-500/40 bg-rose-500/10 text-[var(--fg-muted)] opacity-60'
-                              : 'border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--fg)] hover:border-cyan-500'
-                        }`}
-                      >
-                        {letter}
-                      </button>
-                    )
-                  })}
-                </div>
-
-                {(won || lost || guessedLetters.length > 0) && (
+                return (
                   <button
+                    key={i}
                     type="button"
                     onClick={() => {
-                      setGuessedLetters([])
-                      onActivityDone(sectionKey, false)
+                      setSelectedQuiz(i)
+                      onActivityDone(sectionKey, hasValidAnswer && i === quizConfig.correctIndex)
                     }}
-                    className="cursor-pointer rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] px-2.5 py-1 font-mono text-[11px] text-[var(--fg-muted)] hover:text-[var(--fg)]"
+                    className={`w-full cursor-pointer rounded-xl border px-3.5 py-2.5 text-left text-xs font-medium sm:text-sm ${style}`}
                   >
-                    Reiniciar forca
+                    {opt}
                   </button>
-                )}
-              </>
-            )
-          })()}
-        </div>
-      )}
+                )
+              })}
+            </div>
+            {selectedQuiz !== null && (
+              <p className="rounded-lg border border-[var(--border)] bg-[var(--bg)]/85 px-3 py-2 text-xs text-[var(--fg-muted)]">
+                {hasValidAnswer && selectedQuiz === quizConfig.correctIndex
+                  ? 'Acertou! '
+                  : 'Quase: '}
+                {quizConfig.explanation}
+              </p>
+            )}
+          </div>
+        )
+      })()}
+
+      {section.kind === 'fill' && section.fill && (() => {
+        const fillConfig = section.fill
+        return (
+          <div className="mt-4 space-y-2.5 rounded-xl border border-emerald-500/35 bg-[var(--bg)]/75 p-3.5">
+            <p className="text-xs text-[var(--fg-muted)]">Dica: {fillConfig.hint}</p>
+            <div className="flex flex-wrap items-center gap-2 font-mono text-xs sm:text-sm">
+              {fillConfig.promptBefore && (
+                <span className="text-[var(--fg)]">{fillConfig.promptBefore}</span>
+              )}
+              <input
+                type="text"
+                value={fillInput}
+                onChange={(e) => {
+                  setFillInput(e.target.value)
+                  setFillChecked(null)
+                }}
+                placeholder="digite aqui"
+                className="w-32 rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-[var(--fg)] focus:border-emerald-500 focus:outline-none"
+              />
+              {fillConfig.promptAfter && (
+                <span className="text-[var(--fg)]">{fillConfig.promptAfter}</span>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  const ok =
+                    fillInput.trim().toLowerCase() === fillConfig.answer.toLowerCase()
+                  setFillChecked(ok)
+                  onActivityDone(sectionKey, ok)
+                }}
+                className="cursor-pointer rounded-lg border border-emerald-500/50 bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-[var(--fg)] hover:bg-emerald-500/25"
+              >
+                Conferir
+              </button>
+            </div>
+            {fillChecked !== null && (
+              <p className="text-xs font-medium text-[var(--fg-muted)]">
+                {fillChecked
+                  ? 'Mandou bem, resposta exata!'
+                  : `Tente de novo (resposta: ${fillConfig.answer}).`}
+              </p>
+            )}
+          </div>
+        )
+      })()}
+
+      {section.kind === 'hangman' && section.hangman && (() => {
+        const hangmanConfig = section.hangman
+        const target = hangmanConfig.word.toUpperCase()
+        const maxMistakes = hangmanConfig.maxMistakes ?? 5
+        const mistakes = guessedLetters.filter((l) => !target.includes(l)).length
+        const won = target.split('').every((ch) => guessedLetters.includes(ch))
+        const lost = mistakes >= maxMistakes && !won
+
+        return (
+          <div className="mt-4 space-y-3 rounded-xl border border-cyan-500/35 bg-[var(--bg)]/75 p-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--fg-muted)]">
+              <span>Dica: {hangmanConfig.clue}</span>
+              <span className="font-mono">
+                Erros:{mistakes}/{maxMistakes}
+              </span>
+            </div>
+
+            <div className="flex flex-wrap gap-2 font-mono text-base font-bold sm:text-lg">
+              {target.split('').map((ch, i) => {
+                const revealed = guessedLetters.includes(ch) || lost
+                return (
+                  <span
+                    key={i}
+                    className="inline-flex h-9 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--fg)]"
+                  >
+                    {revealed ? ch : '_'}
+                  </span>
+                )
+              })}
+            </div>
+
+            {won && (
+              <p className="text-xs font-semibold text-[var(--success)]">
+                Palavra descoberta: {target}!
+              </p>
+            )}
+            {lost && (
+              <p className="text-xs font-semibold text-rose-500">
+                Fim das tentativas — a palavra era {target}.
+              </p>
+            )}
+
+            <div className="flex flex-wrap gap-1.5">
+              {ALPHABET.map((letter) => {
+                const used = guessedLetters.includes(letter)
+                const hit = used && target.includes(letter)
+                const miss = used && !target.includes(letter)
+                return (
+                  <button
+                    key={letter}
+                    type="button"
+                    disabled={used || won || lost}
+                    onClick={() => {
+                      const next = [...guessedLetters, letter]
+                      setGuessedLetters(next)
+                      const nowWon = target
+                        .split('')
+                        .every((ch) => next.includes(ch))
+                      if (nowWon) onActivityDone(sectionKey, true)
+                    }}
+                    className={`h-7 w-7 cursor-pointer rounded-md border font-mono text-xs font-semibold disabled:cursor-default ${
+                      hit
+                        ? 'border-emerald-500 bg-emerald-500/20 text-[var(--fg)]'
+                        : miss
+                          ? 'border-rose-500/40 bg-rose-500/10 text-[var(--fg-muted)] opacity-60'
+                          : 'border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--fg)] hover:border-cyan-500'
+                    }`}
+                  >
+                    {letter}
+                  </button>
+                )
+              })}
+            </div>
+
+            {(won || lost || guessedLetters.length > 0) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setGuessedLetters([])
+                  onActivityDone(sectionKey, false)
+                }}
+                className="cursor-pointer rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] px-2.5 py-1 font-mono text-[11px] text-[var(--fg-muted)] hover:text-[var(--fg)]"
+              >
+                Reiniciar forca
+              </button>
+            )}
+          </div>
+        )
+      })()}
 
       {section.kind === 'challenge' && (
         <div className="mt-4 space-y-2.5 rounded-xl border border-amber-500/35 bg-[var(--bg)]/75 p-3.5">
@@ -1253,10 +1241,12 @@ export function LessonPlayerClient({ lesson }: LessonPlayerClientProps) {
   const lessonKey = lesson.id || lesson.slug
 
   const [user, setUser] = useState<User | null>(null)
-  const [completedIds, setCompletedIds] = useState<string[]>([])
+  const [completedIds, setCompletedIds] = useState<string[]>(() =>
+    readLocalCompletedLessons()
+  )
   const [savingProgress, setSavingProgress] = useState(false)
   const [progressMessage, setProgressMessage] = useState<string | null>(null)
-  const [drafts, setDrafts] = useState<Record<string, string>>({})
+  const [drafts, setDrafts] = useState<Record<string, string>>(() => readLocalDrafts())
   const [doneActivities, setDoneActivities] = useState<Record<string, boolean>>({})
 
   const isCompleted = completedIds.includes(lessonKey) || completedIds.includes(lesson.slug)
@@ -1283,17 +1273,8 @@ export function LessonPlayerClient({ lesson }: LessonPlayerClientProps) {
     totalInteractive > 0 ? Math.round((completedInteractive / totalInteractive) * 100) : 0
 
   useEffect(() => {
-    setDrafts(readLocalDrafts())
-  }, [])
-
-  useEffect(() => {
-    setDoneActivities({})
-  }, [lesson.slug])
-
-  useEffect(() => {
     let active = true
     const localIds = readLocalCompletedLessons()
-    setCompletedIds(localIds)
 
     async function loadUserAndProgress() {
       try {
@@ -1429,16 +1410,8 @@ export function LessonPlayerClient({ lesson }: LessonPlayerClientProps) {
 
   return (
     <article key={lesson.slug} className="min-w-0 space-y-5 sm:space-y-6">
-      {/* Barra superior com voltar e conclusão da aula */}
-      <div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
-        <Link
-          href="/aulas"
-          className="inline-flex min-h-[34px] w-fit items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg)]/70 px-3 py-1.5 text-xs font-semibold text-[var(--fg-muted)] hover:border-[var(--accent)]/60 hover:text-[var(--fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-        >
-          <span aria-hidden="true">←</span>
-          <span>Voltar para aulas</span>
-        </Link>
-
+      {/* Barra superior de conclusão da aula */}
+      <div className="flex min-w-0 items-center justify-end gap-3">
         <button
           type="button"
           onClick={handleToggleCompleted}
@@ -1551,6 +1524,7 @@ export function LessonPlayerClient({ lesson }: LessonPlayerClientProps) {
                 )}
 
                 <InteractiveSectionBlock
+                  key={sectionKey}
                   section={section}
                   sectionKey={sectionKey}
                   draftValue={drafts[sectionKey] ?? ''}

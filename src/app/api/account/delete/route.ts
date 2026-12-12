@@ -75,6 +75,24 @@ export async function DELETE(req: NextRequest) {
       },
     })
 
+    const [{ error: lessonsDeleteError }, { error: challengesDeleteError }] =
+      await Promise.all([
+        adminClient.from('user_progress').delete().eq('user_id', user.id),
+        adminClient.from('challenge_progress').delete().eq('user_id', user.id),
+      ])
+
+    if (lessonsDeleteError || challengesDeleteError) {
+      return NextResponse.json(
+        {
+          error:
+            lessonsDeleteError?.message ||
+            challengesDeleteError?.message ||
+            'Não foi possível remover o progresso vinculado à conta.',
+        },
+        { status: 400 }
+      )
+    }
+
     const { error: deleteError } = await adminClient.auth.admin.deleteUser(user.id)
 
     if (deleteError) {
@@ -91,4 +109,8 @@ export async function DELETE(req: NextRequest) {
       { status: 500 }
     )
   }
+}
+
+export async function POST(req: NextRequest) {
+  return DELETE(req)
 }

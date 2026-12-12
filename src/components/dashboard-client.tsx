@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import type { User } from '@supabase/supabase-js'
@@ -11,30 +11,142 @@ import { JS_CHALLENGES } from '@/data/challenges'
 const LESSONS_STORAGE_KEY = 'codelab_joao_aulas_concluidas_v1'
 const CHALLENGES_STORAGE_KEY = 'codelab_joao_desafios_concluidos_v1'
 const PROGRESS_UPDATED_EVENT = 'codelab-progress-updated'
+const EMPTY_IDS: string[] = []
+
+let cachedLessonsRaw: string | null = null
+let cachedLessonsParsed: string[] = EMPTY_IDS
+
+let cachedChallengesRaw: string | null = null
+let cachedChallengesParsed: string[] = EMPTY_IDS
+
+function invalidateLocalProgressCache(storageKey?: string) {
+  if (!storageKey || storageKey === LESSONS_STORAGE_KEY) {
+    cachedLessonsRaw = null
+  }
+  if (!storageKey || storageKey === CHALLENGES_STORAGE_KEY) {
+    cachedChallengesRaw = null
+  }
+}
 
 function readLocalIdList(storageKey: string): string[] {
-  if (typeof window === 'undefined') return []
+  if (typeof window === 'undefined') return EMPTY_IDS
   try {
     const raw = window.localStorage.getItem(storageKey)
-    if (!raw) return []
+    if (storageKey === LESSONS_STORAGE_KEY && raw === cachedLessonsRaw) {
+      return cachedLessonsParsed
+    }
+    if (storageKey === CHALLENGES_STORAGE_KEY && raw === cachedChallengesRaw) {
+      return cachedChallengesParsed
+    }
+
+    if (!raw) {
+      if (storageKey === LESSONS_STORAGE_KEY) {
+        cachedLessonsRaw = raw
+        cachedLessonsParsed = EMPTY_IDS
+      } else if (storageKey === CHALLENGES_STORAGE_KEY) {
+        cachedChallengesRaw = raw
+        cachedChallengesParsed = EMPTY_IDS
+      }
+      return EMPTY_IDS
+    }
+
     const parsed = JSON.parse(raw)
-    if (!Array.isArray(parsed)) return []
-    return parsed.filter((item): item is string => typeof item === 'string')
+    const list = Array.isArray(parsed)
+      ? Array.from(new Set(parsed.filter((item): item is string => typeof item === 'string')))
+      : EMPTY_IDS
+
+    if (storageKey === LESSONS_STORAGE_KEY) {
+      cachedLessonsRaw = raw
+      cachedLessonsParsed = list
+    } else if (storageKey === CHALLENGES_STORAGE_KEY) {
+      cachedChallengesRaw = raw
+      cachedChallengesParsed = list
+    }
+
+    return list
   } catch {
-    return []
+    return EMPTY_IDS
+  }
+}
+
+function readLocalLessonsSnapshot(): string[] {
+  return readLocalIdList(LESSONS_STORAGE_KEY)
+}
+
+function readLocalChallengesSnapshot(): string[] {
+  return readLocalIdList(CHALLENGES_STORAGE_KEY)
+}
+
+function getServerIdListSnapshot(): string[] {
+  return EMPTY_IDS
+}
+
+function subscribeProgressStorage(onStoreChange: () => void) {
+  if (typeof window === 'undefined') {
+    return () => {}
+  }
+
+  function handleFocusOrVisibility() {
+    if (document.visibilityState === 'visible') {
+      invalidateLocalProgressCache()
+      onStoreChange()
+    }
+  }
+
+  function handleStorage(event: StorageEvent) {
+    if (
+      event.key === LESSONS_STORAGE_KEY ||
+      event.key === CHALLENGES_STORAGE_KEY ||
+      event.key === null
+    ) {
+      invalidateLocalProgressCache(event.key ?? undefined)
+      onStoreChange()
+    }
+  }
+
+  function handleProgressUpdated() {
+    invalidateLocalProgressCache()
+    onStoreChange()
+  }
+
+  window.addEventListener('focus', handleFocusOrVisibility)
+  window.addEventListener(PROGRESS_UPDATED_EVENT, handleProgressUpdated)
+  document.addEventListener('visibilitychange', handleFocusOrVisibility)
+  window.addEventListener('storage', handleStorage)
+
+  return () => {
+    window.removeEventListener('focus', handleFocusOrVisibility)
+    window.removeEventListener(PROGRESS_UPDATED_EVENT, handleProgressUpdated)
+    document.removeEventListener('visibilitychange', handleFocusOrVisibility)
+    window.removeEventListener('storage', handleStorage)
+  }
+}
+
+function writeLocalIdList(storageKey: string, ids: string[]): void {
+  if (typeof window === 'undefined') return
+  try {
+    const normalized = Array.from(new Set(ids))
+    const serialized = JSON.stringify(normalized)
+    window.localStorage.setItem(storageKey, serialized)
+    if (storageKey === LESSONS_STORAGE_KEY) {
+      cachedLessonsRaw = serialized
+      cachedLessonsParsed = normalized
+    } else if (storageKey === CHALLENGES_STORAGE_KEY) {
+      cachedChallengesRaw = serialized
+      cachedChallengesParsed = normalized
+    }
+    window.dispatchEvent(new Event(PROGRESS_UPDATED_EVENT))
+  } catch {
+    // Ignora erro de acesso ao localStorage
   }
 }
 
 function writeLocalCompletedLessons(lessonIds: string[]): void {
-  if (typeof window === 'undefined') return
-  try {
-    window.localStorage.setItem(
-      LESSONS_STORAGE_KEY,
-      JSON.stringify(Array.from(new Set(lessonIds)))
-    )
-  } catch {
-    // Ignora erro de acesso ao localStorage
-  }
+  writeLocalIdList(LESSONS_STORAGE_KEY, lessonIds)
+}
+
+function writeLocalCompletedChallenges(challengeSlugs: string[]): void {
+  writeLocalIdList(CHALLENGES_STORAGE_KEY, challengeSlugs)
 }
 
 export function DashboardClient({ initialUser = null }: { initialUser?: User | null }) {
@@ -45,8 +157,17 @@ export function DashboardClient({ initialUser = null }: { initialUser?: User | n
   const spotlightRef = useRef<HTMLDivElement | null>(null)
   const [user, setUser] = useState<User | null>(initialUser)
   const [checkedAuth, setCheckedAuth] = useState(Boolean(initialUser))
-  const [completedLessonIds, setCompletedLessonIds] = useState<string[]>([])
-  const [completedChallengeIds, setCompletedChallengeIds] = useState<string[]>([])
+
+  const completedLessonIds = useSyncExternalStore(
+    subscribeProgressStorage,
+    readLocalLessonsSnapshot,
+    getServerIdListSnapshot
+  )
+  const completedChallengeIds = useSyncExternalStore(
+    subscribeProgressStorage,
+    readLocalChallengesSnapshot,
+    getServerIdListSnapshot
+  )
 
   // Estado de troca de senha
   const [newPassword, setNewPassword] = useState('')
@@ -63,16 +184,14 @@ export function DashboardClient({ initialUser = null }: { initialUser?: User | n
   const [deleteFeedback, setDeleteFeedback] = useState<string | null>(null)
 
   const refreshLocalProgress = useCallback(() => {
-    setCompletedLessonIds(readLocalIdList(LESSONS_STORAGE_KEY))
-    setCompletedChallengeIds(readLocalIdList(CHALLENGES_STORAGE_KEY))
+    invalidateLocalProgressCache()
+    window.dispatchEvent(new Event(PROGRESS_UPDATED_EVENT))
   }, [])
 
   useEffect(() => {
     let active = true
     const localLessonIds = readLocalIdList(LESSONS_STORAGE_KEY)
     const localChallengeIds = readLocalIdList(CHALLENGES_STORAGE_KEY)
-    setCompletedLessonIds(localLessonIds)
-    setCompletedChallengeIds(localChallengeIds)
 
     async function syncUserAndProgress() {
       try {
@@ -113,20 +232,36 @@ export function DashboardClient({ initialUser = null }: { initialUser?: User | n
 
         if (!resolvedUser) return
 
-        const { data, error } = await supabase
-          .from('user_progress')
-          .select('lesson_id')
-          .eq('user_id', resolvedUser.id)
+        const [{ data: lessonsData, error: lessonsError }, { data: challengesData, error: challengesError }] =
+          await Promise.all([
+            supabase.from('user_progress').select('lesson_id').eq('user_id', resolvedUser.id),
+            supabase
+              .from('challenge_progress')
+              .select('challenge_slug')
+              .eq('user_id', resolvedUser.id),
+          ])
 
-        if (!active || error || !Array.isArray(data)) return
+        if (!active) return
 
-        const remoteIds = data
-          .map((row) => row.lesson_id)
-          .filter((id): id is string => typeof id === 'string')
+        if (!lessonsError && Array.isArray(lessonsData)) {
+          const remoteLessonIds = lessonsData
+            .map((row) => row.lesson_id)
+            .filter((id): id is string => typeof id === 'string')
 
-        const merged = Array.from(new Set([...localLessonIds, ...remoteIds]))
-        setCompletedLessonIds(merged)
-        writeLocalCompletedLessons(merged)
+          const mergedLessons = Array.from(new Set([...localLessonIds, ...remoteLessonIds]))
+          writeLocalCompletedLessons(mergedLessons)
+        }
+
+        if (!challengesError && Array.isArray(challengesData)) {
+          const remoteChallengeSlugs = challengesData
+            .map((row) => row.challenge_slug)
+            .filter((slug): slug is string => typeof slug === 'string')
+
+          const mergedChallenges = Array.from(
+            new Set([...localChallengeIds, ...remoteChallengeSlugs])
+          )
+          writeLocalCompletedChallenges(mergedChallenges)
+        }
       } catch {
         if (active) {
           setCheckedAuth(true)
@@ -259,6 +394,10 @@ export function DashboardClient({ initialUser = null }: { initialUser?: User | n
       try {
         window.localStorage.removeItem(LESSONS_STORAGE_KEY)
         window.localStorage.removeItem(CHALLENGES_STORAGE_KEY)
+        invalidateLocalProgressCache()
+        cachedLessonsParsed = EMPTY_IDS
+        cachedChallengesParsed = EMPTY_IDS
+        window.dispatchEvent(new Event(PROGRESS_UPDATED_EVENT))
       } catch {
         // Ignora erro de acesso ao localStorage
       }

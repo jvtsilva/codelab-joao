@@ -1,39 +1,90 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import type { User } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/client'
 
 const CHALLENGES_STORAGE_KEY = 'codelab_joao_desafios_concluidos_v1'
 const PROGRESS_UPDATED_EVENT = 'codelab-progress-updated'
+const EMPTY_SLUGS: string[] = []
 
 interface ChallengeCompletionToggleProps {
   challengeSlug: string
   onToggle?: (completed: boolean) => void
 }
 
+let cachedRawSlugs: string | null = null
+let cachedParsedSlugs: string[] = EMPTY_SLUGS
+
+function invalidateCompletedChallengesCache() {
+  cachedRawSlugs = null
+}
+
 export function readLocalCompletedChallenges(): string[] {
-  if (typeof window === 'undefined') return []
+  if (typeof window === 'undefined') return EMPTY_SLUGS
   try {
     const raw = window.localStorage.getItem(CHALLENGES_STORAGE_KEY)
-    if (!raw) return []
+    if (raw === cachedRawSlugs) {
+      return cachedParsedSlugs
+    }
+    cachedRawSlugs = raw
+    if (!raw) {
+      cachedParsedSlugs = EMPTY_SLUGS
+      return cachedParsedSlugs
+    }
     const parsed = JSON.parse(raw)
-    if (!Array.isArray(parsed)) return []
-    return Array.from(
+    if (!Array.isArray(parsed)) {
+      cachedParsedSlugs = EMPTY_SLUGS
+      return cachedParsedSlugs
+    }
+    cachedParsedSlugs = Array.from(
       new Set(parsed.filter((item): item is string => typeof item === 'string'))
     )
+    return cachedParsedSlugs
   } catch {
-    return []
+    cachedParsedSlugs = EMPTY_SLUGS
+    return cachedParsedSlugs
   }
+}
+
+function subscribeCompletedChallenges(onStoreChange: () => void) {
+  if (typeof window === 'undefined') {
+    return () => {}
+  }
+
+  function handleStorage(event: StorageEvent) {
+    if (event.key === CHALLENGES_STORAGE_KEY || event.key === null) {
+      invalidateCompletedChallengesCache()
+      onStoreChange()
+    }
+  }
+
+  function handleProgressUpdated() {
+    invalidateCompletedChallengesCache()
+    onStoreChange()
+  }
+
+  window.addEventListener('storage', handleStorage)
+  window.addEventListener(PROGRESS_UPDATED_EVENT, handleProgressUpdated)
+
+  return () => {
+    window.removeEventListener('storage', handleStorage)
+    window.removeEventListener(PROGRESS_UPDATED_EVENT, handleProgressUpdated)
+  }
+}
+
+function getServerCompletedChallenges(): string[] {
+  return EMPTY_SLUGS
 }
 
 export function writeLocalCompletedChallenges(slugs: string[]): void {
   if (typeof window === 'undefined') return
   try {
-    window.localStorage.setItem(
-      CHALLENGES_STORAGE_KEY,
-      JSON.stringify(Array.from(new Set(slugs)))
-    )
+    const normalized = Array.from(new Set(slugs))
+    const serialized = JSON.stringify(normalized)
+    window.localStorage.setItem(CHALLENGES_STORAGE_KEY, serialized)
+    cachedRawSlugs = serialized
+    cachedParsedSlugs = normalized
     window.dispatchEvent(new Event(PROGRESS_UPDATED_EVENT))
   } catch {
     // Ignora erro de acesso ao localStorage
@@ -89,22 +140,21 @@ export function ChallengeCompletionToggle({
   onToggle,
 }: ChallengeCompletionToggleProps) {
   const [user, setUser] = useState<User | null>(null)
-  const [completedSlugs, setCompletedSlugs] = useState<string[]>([])
   const [savingProgress, setSavingProgress] = useState(false)
   const [statusMessage, setStatusMessage] = useState<string | null>(null)
 
-  const syncFromStorage = useCallback(() => {
-    setCompletedSlugs(readLocalCompletedChallenges())
-  }, [])
+  const completedSlugs = useSyncExternalStore(
+    subscribeCompletedChallenges,
+    readLocalCompletedChallenges,
+    getServerCompletedChallenges
+  )
 
   useEffect(() => {
     let active = true
-    const localSlugs = readLocalCompletedChallenges()
-    setCompletedSlugs(localSlugs)
-    setStatusMessage(null)
 
-    async function loadUserAndChallenges() {
+    async function loadRemoteChallenges() {
       try {
+        const localSlugs = readLocalCompletedChallenges()
         const supabase = createClient()
         const {
           data: { session },
@@ -128,29 +178,18 @@ export function ChallengeCompletionToggle({
           .filter((slug): slug is string => typeof slug === 'string')
 
         const merged = Array.from(new Set([...localSlugs, ...remoteSlugs]))
-        setCompletedSlugs(merged)
         writeLocalCompletedChallenges(merged)
       } catch {
         // Mantém fallback local se a consulta falhar
       }
     }
 
-    function handleStorage(event: StorageEvent) {
-      if (event.key === CHALLENGES_STORAGE_KEY || event.key === null) {
-        syncFromStorage()
-      }
-    }
-
-    void loadUserAndChallenges()
-    window.addEventListener('storage', handleStorage)
-    window.addEventListener(PROGRESS_UPDATED_EVENT, syncFromStorage)
+    void loadRemoteChallenges()
 
     return () => {
       active = false
-      window.removeEventListener('storage', handleStorage)
-      window.removeEventListener(PROGRESS_UPDATED_EVENT, syncFromStorage)
     }
-  }, [challengeSlug, syncFromStorage])
+  }, [challengeSlug])
 
   const isCompleted = completedSlugs.includes(challengeSlug)
 
@@ -163,7 +202,6 @@ export function ChallengeCompletionToggle({
       ? Array.from(new Set([...completedSlugs, challengeSlug]))
       : completedSlugs.filter((slug) => slug !== challengeSlug)
 
-    setCompletedSlugs(updated)
     writeLocalCompletedChallenges(updated)
     onToggle?.(nextCompleted)
 

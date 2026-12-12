@@ -57,9 +57,6 @@ function LoginFormContent() {
   const widgetIdRef = useRef<string | null>(null)
 
   useEffect(() => {
-    setLoadingEmail(false)
-    setLoadingGoogle(false)
-
     const handlePageShow = () => {
       setLoadingEmail(false)
       setLoadingGoogle(false)
@@ -150,7 +147,6 @@ function LoginFormContent() {
         window.turnstile.remove(widgetIdRef.current)
         widgetIdRef.current = null
       }
-      setTurnstileToken('')
     }
   }, [mode, checkingSession, turnstileSiteKey])
 

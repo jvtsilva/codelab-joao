@@ -91,7 +91,7 @@ export default function HomePage() {
 
                 <div className="overflow-x-auto px-4 py-4 font-mono text-xs leading-6 sm:text-[13px]">
                   <p className="text-[var(--fg-muted)]">
-                    <span className="text-[var(--accent)]">//</span>{' '}
+                    <span className="text-[var(--accent)]">{'//'}</span>{' '}
                     <span className="text-[var(--fg-muted)]">node aula-01.js</span>
                   </p>
                   <p className="text-[var(--fg-muted)]">
@@ -100,14 +100,14 @@ export default function HomePage() {
                   </p>
                   <p className="text-[var(--fg-muted)]">
                     console.<span className="text-sky-400">log</span>(
-                    <span className="text-emerald-400">&quot;2. Escrever o codigo&quot;</span>)
+                    <span className="text-emerald-400">&quot;2. Escrever o código&quot;</span>)
                   </p>
                   <p className="text-[var(--fg-muted)]">
                     console.<span className="text-sky-400">log</span>(
                     <span className="text-emerald-400">&quot;3. Rodar no terminal&quot;</span>)
                   </p>
                   <p className="text-[var(--fg-muted)]">
-                    <span className="text-[var(--accent)]">//</span>{' '}
+                    <span className="text-[var(--accent)]">{'//'}</span>{' '}
                     <span className="text-emerald-400">pronto para executar</span>
                     <span
                       aria-hidden="true"

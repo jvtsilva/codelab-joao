@@ -31,7 +31,13 @@ export function DesafioDetalheClient() {
       ? JS_CHALLENGES[currentIndex + 1]
       : null
 
-  return <ChallengeRunner challenge={challenge} nextChallenge={nextChallenge} />
+  return (
+    <ChallengeRunner
+      key={challenge.slug}
+      challenge={challenge}
+      nextChallenge={nextChallenge}
+    />
+  )
 }
 
 export default DesafioDetalheClient

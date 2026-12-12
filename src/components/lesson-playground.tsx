@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 interface LessonPlaygroundProps {
   initialCode?: string
@@ -71,13 +71,6 @@ export function LessonPlayground({
   const [logs, setLogs] = useState<string[]>([])
   const [error, setError] = useState<string | null>(null)
   const [hasRun, setHasRun] = useState(false)
-
-  useEffect(() => {
-    setCode(baseCode)
-    setLogs([])
-    setError(null)
-    setHasRun(false)
-  }, [baseCode])
 
   function handleRun() {
     const output = runUserJavaScript(code)

@@ -5,6 +5,7 @@ import Link from 'next/link'
 import type { ChallengeTestCase, JsChallenge } from '@/data/challenges'
 import {
   ChallengeCompletionToggle,
+  persistChallengeCompletionToDb,
   readLocalCompletedChallenges,
   writeLocalCompletedChallenges,
 } from '@/components/challenge-completion-toggle'
@@ -128,6 +129,7 @@ export function ChallengeRunner({
         writeLocalCompletedChallenges([...current, challenge.slug])
         setToggleKey((prev) => prev + 1)
       }
+      void persistChallengeCompletionToDb(challenge.slug, true)
     }
   }
 

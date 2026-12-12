@@ -1,10 +1,12 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import type { JsChallenge } from '@/data/challenges'
 
 const CHALLENGES_STORAGE_KEY = 'codelab_joao_desafios_concluidos_v1'
+const PROGRESS_UPDATED_EVENT = 'codelab-progress-updated'
+const EMPTY_SLUGS: string[] = []
 
 type ChallengeFilter = 'all' | 'Iniciante' | 'Intermediário' | 'Concluídos'
 
@@ -12,52 +14,93 @@ interface ChallengesCatalogClientProps {
   challenges: readonly JsChallenge[]
 }
 
+let cachedRawSlugs: string | null = null
+let cachedParsedSlugs: string[] = EMPTY_SLUGS
+
+function invalidateCompletedChallengesCache() {
+  cachedRawSlugs = null
+}
+
 function readLocalCompletedChallenges(): string[] {
-  if (typeof window === 'undefined') return []
+  if (typeof window === 'undefined') return EMPTY_SLUGS
   try {
     const raw = window.localStorage.getItem(CHALLENGES_STORAGE_KEY)
-    if (!raw) return []
+    if (raw === cachedRawSlugs) {
+      return cachedParsedSlugs
+    }
+    cachedRawSlugs = raw
+    if (!raw) {
+      cachedParsedSlugs = EMPTY_SLUGS
+      return cachedParsedSlugs
+    }
     const parsed = JSON.parse(raw)
-    if (!Array.isArray(parsed)) return []
-    return parsed.filter((item): item is string => typeof item === 'string')
+    if (!Array.isArray(parsed)) {
+      cachedParsedSlugs = EMPTY_SLUGS
+      return cachedParsedSlugs
+    }
+    cachedParsedSlugs = Array.from(
+      new Set(parsed.filter((item): item is string => typeof item === 'string'))
+    )
+    return cachedParsedSlugs
   } catch {
-    return []
+    cachedParsedSlugs = EMPTY_SLUGS
+    return cachedParsedSlugs
   }
 }
 
+function subscribeCompletedChallenges(onStoreChange: () => void) {
+  if (typeof window === 'undefined') {
+    return () => {}
+  }
+
+  function handleVisibilityOrFocus() {
+    if (document.visibilityState === 'visible') {
+      invalidateCompletedChallengesCache()
+      onStoreChange()
+    }
+  }
+
+  function handleStorage(event: StorageEvent) {
+    if (event.key === CHALLENGES_STORAGE_KEY || event.key === null) {
+      invalidateCompletedChallengesCache()
+      onStoreChange()
+    }
+  }
+
+  function handleProgressUpdated() {
+    invalidateCompletedChallengesCache()
+    onStoreChange()
+  }
+
+  window.addEventListener('focus', handleVisibilityOrFocus)
+  document.addEventListener('visibilitychange', handleVisibilityOrFocus)
+  window.addEventListener('storage', handleStorage)
+  window.addEventListener(PROGRESS_UPDATED_EVENT, handleProgressUpdated)
+
+  return () => {
+    window.removeEventListener('focus', handleVisibilityOrFocus)
+    document.removeEventListener('visibilitychange', handleVisibilityOrFocus)
+    window.removeEventListener('storage', handleStorage)
+    window.removeEventListener(PROGRESS_UPDATED_EVENT, handleProgressUpdated)
+  }
+}
+
+function getServerCompletedChallenges(): string[] {
+  return EMPTY_SLUGS
+}
+
 export function ChallengesCatalogClient({ challenges }: ChallengesCatalogClientProps) {
-  const [completedSlugs, setCompletedSlugs] = useState<string[]>([])
   const [filter, setFilter] = useState<ChallengeFilter>('all')
 
-  const syncCompleted = useCallback(() => {
-    setCompletedSlugs(readLocalCompletedChallenges())
+  const completedSlugs = useSyncExternalStore(
+    subscribeCompletedChallenges,
+    readLocalCompletedChallenges,
+    getServerCompletedChallenges
+  )
+
+  const handleFilterChange = useCallback((nextFilter: ChallengeFilter) => {
+    setFilter(nextFilter)
   }, [])
-
-  useEffect(() => {
-    syncCompleted()
-
-    function handleVisibilityOrFocus() {
-      if (document.visibilityState === 'visible') {
-        syncCompleted()
-      }
-    }
-
-    function handleStorage(event: StorageEvent) {
-      if (event.key === CHALLENGES_STORAGE_KEY || event.key === null) {
-        syncCompleted()
-      }
-    }
-
-    window.addEventListener('focus', syncCompleted)
-    document.addEventListener('visibilitychange', handleVisibilityOrFocus)
-    window.addEventListener('storage', handleStorage)
-
-    return () => {
-      window.removeEventListener('focus', syncCompleted)
-      document.removeEventListener('visibilitychange', handleVisibilityOrFocus)
-      window.removeEventListener('storage', handleStorage)
-    }
-  }, [syncCompleted])
 
   const completedSet = useMemo(() => new Set(completedSlugs), [completedSlugs])
 
@@ -136,7 +179,7 @@ export function ChallengesCatalogClient({ challenges }: ChallengesCatalogClientP
               <button
                 key={option.key}
                 type="button"
-                onClick={() => setFilter(option.key)}
+                onClick={() => handleFilterChange(option.key)}
                 aria-pressed={active}
                 className={`inline-flex min-h-[36px] cursor-pointer items-center gap-2 rounded-xl border px-3.5 py-1.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                   active
@@ -161,8 +204,17 @@ export function ChallengesCatalogClient({ challenges }: ChallengesCatalogClientP
       </header>
 
       {filteredChallenges.length === 0 ? (
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6 text-sm text-[var(--fg-muted)] shadow-xs">
-          Nenhum desafio encontrado para este filtro no momento.
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6 text-sm text-[var(--fg-muted)] shadow-xs">
+          <span>Nenhum desafio encontrado para este filtro no momento.</span>
+          {filter !== 'all' && (
+            <button
+              type="button"
+              onClick={() => handleFilterChange('all')}
+              className="inline-flex min-h-[34px] cursor-pointer items-center rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-1.5 text-xs font-semibold text-[var(--fg)] hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            >
+              Ver todos os desafios
+            </button>
+          )}
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

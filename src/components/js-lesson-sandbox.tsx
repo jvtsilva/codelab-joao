@@ -52,7 +52,6 @@ export function JsLessonSandbox({ initialCode = DEFAULT_CODE }: JsLessonSandboxP
 
     try {
       // Executa no escopo local passando um console controlado
-      // eslint-disable-next-line no-new-func
       const runner = new Function('console', `"use strict";\n${code}`)
       const returnValue = runner(customConsole)
 

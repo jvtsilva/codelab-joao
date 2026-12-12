@@ -35,15 +35,15 @@ export default function TermosPage() {
                 <h1 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-[var(--fg)]">
                   Termos de Uso
                 </h1>
-                <p className="mt-2 text-xs font-mono">Última atualização: Novembro de 2026</p>
+                <p className="mt-2 text-xs font-mono">Última atualização: Dezembro de 2026</p>
               </div>
 
               <section className="space-y-3">
                 <h2 className="text-lg font-semibold text-[var(--fg)]">1. Objeto da Plataforma</h2>
                 <p>
                   O <strong className="text-[var(--fg)]">Codelab João</strong> é um ambiente
-                  educacional voltado ao ensino prático de programação, oferecendo módulos,
-                  exercícios e acompanhamento individual de progresso.
+                  educacional voltado ao ensino prático de programação, oferecendo aulas, desafios de
+                  lógica e acompanhamento individual de progresso.
                 </p>
               </section>
 
@@ -51,12 +51,14 @@ export default function TermosPage() {
                 <h2 className="text-lg font-semibold text-[var(--fg)]">2. Cadastro e Conta Pessoal</h2>
                 <ul className="list-disc space-y-1.5 pl-5">
                   <li>
-                    O acesso aos módulos e ao registro de progresso exige a criação de uma conta
-                    pessoal e intransferível com informações verdadeiras.
+                    Parte das aulas, exercícios e do armazenamento local no navegador pode ser
+                    utilizada sem login prévio, enquanto a conta pessoal habilita a sincronização na
+                    nuvem e o painel de acompanhamento.
                   </li>
                   <li>
-                    Você é responsável por manter a confidencialidade da sua senha e por toda
-                    atividade realizada na sua sessão.
+                    Quando você criar uma conta, ela é pessoal e intransferível e deve conter
+                    informações verdadeiras. Você é responsável pela confidencialidade da sua senha e
+                    pela atividade realizada na sua sessão.
                   </li>
                 </ul>
               </section>
