@@ -27,10 +27,16 @@ declare global {
 
 function getSafeNextPath(rawNext: string | null): string {
   if (!rawNext) return '/dashboard'
-  if (!rawNext.startsWith('/') || rawNext.startsWith('//')) {
+  if (!rawNext.startsWith('/') || rawNext.startsWith('//') || rawNext.includes('\\')) {
     return '/dashboard'
   }
   return rawNext
+}
+
+function sanitizePreview(value: string, fallback: string, maxLen = 32): string {
+  const clean = value.replace(/[\r\n]+/g, ' ').trim()
+  if (!clean) return fallback
+  return clean.length > maxLen ? `${clean.slice(0, maxLen)}...` : clean
 }
 
 function LoginFormContent() {
@@ -125,29 +131,38 @@ function LoginFormContent() {
       })
     }
 
+    const existingScript = document.querySelector<HTMLScriptElement>(
+      'script[src^="https://challenges.cloudflare.com/turnstile/v0/api.js"]'
+    )
+
+    let createdScript: HTMLScriptElement | null = null
+
     if (window.turnstile) {
       mountWidget()
+    } else if (existingScript) {
+      existingScript.addEventListener('load', mountWidget)
     } else {
-      const existingScript = document.querySelector<HTMLScriptElement>(
-        'script[src^="https://challenges.cloudflare.com/turnstile/v0/api.js"]'
-      )
-
-      if (existingScript) {
-        existingScript.addEventListener('load', mountWidget)
-      } else {
-        const script = document.createElement('script')
-        script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
-        script.async = true
-        script.defer = true
-        script.onload = mountWidget
-        document.head.appendChild(script)
-      }
+      const script = document.createElement('script')
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+      script.async = true
+      script.defer = true
+      script.onload = mountWidget
+      document.head.appendChild(script)
+      createdScript = script
     }
 
     return () => {
       active = false
+      existingScript?.removeEventListener('load', mountWidget)
+      if (createdScript) {
+        createdScript.onload = null
+      }
       if (widgetIdRef.current && window.turnstile) {
-        window.turnstile.remove(widgetIdRef.current)
+        try {
+          window.turnstile.remove(widgetIdRef.current)
+        } catch {
+          // Ignora erro caso o widget já tenha sido desmontado
+        }
         widgetIdRef.current = null
       }
       setTurnstileToken('')
@@ -157,7 +172,11 @@ function LoginFormContent() {
   function resetTurnstile() {
     setTurnstileToken('')
     if (widgetIdRef.current && window.turnstile) {
-      window.turnstile.reset(widgetIdRef.current)
+      try {
+        window.turnstile.reset(widgetIdRef.current)
+      } catch {
+        // Ignora erro caso o widget não esteja pronto
+      }
     }
   }
 
@@ -246,11 +265,12 @@ function LoginFormContent() {
 
   const isBusy = loadingGoogle || loadingEmail
   const previewIdentity =
-    mode === 'email' && email.trim() ? email.trim().toLowerCase() : 'estudante@codelab.dev'
+    mode === 'email' && email.trim()
+      ? sanitizePreview(email.toLowerCase(), 'estudante@codelab.dev', 32)
+      : 'estudante@codelab.dev'
 
   return (
     <div className="grid w-full max-w-md lg:max-w-5xl items-center gap-6 lg:grid-cols-12 lg:gap-8">
-      {/* Arte / Estúdio de Código: oculto no celular, visível apenas em telas maiores (lg+) */}
       <div className="hidden lg:block lg:col-span-7 space-y-4">
         <div className="group relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)]/85 shadow-xl backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--accent)]/60">
           <div
@@ -363,7 +383,6 @@ function LoginFormContent() {
         </div>
       </div>
 
-      {/* Card principal de autenticação */}
       <div className="lg:col-span-5 relative group/card">
         <div
           aria-hidden="true"
@@ -535,6 +554,7 @@ function LoginFormContent() {
                   />
                   <button
                     type="button"
+                    aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
                     onClick={() => setShowPassword((prev) => !prev)}
                     className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg px-2.5 py-1 font-mono text-[11px] text-[var(--fg-muted)] transition hover:bg-[var(--bg-subtle)] hover:text-[var(--fg)] cursor-pointer"
                   >
@@ -594,26 +614,32 @@ function LoginFormContent() {
 }
 
 export default function LoginPage() {
-  const [spotlight, setSpotlight] = useState({ x: 50, y: 35 })
+  const mainRef = useRef<HTMLElement | null>(null)
 
   function handleMouseMove(e: React.MouseEvent<HTMLElement>) {
-    const rect = e.currentTarget.getBoundingClientRect()
+    const el = mainRef.current
+    if (!el) return
+    const rect = el.getBoundingClientRect()
     if (!rect.width || !rect.height) return
     const x = Math.round(((e.clientX - rect.left) / rect.width) * 100)
     const y = Math.round(((e.clientY - rect.top) / rect.height) * 100)
-    setSpotlight({ x, y })
+    el.style.setProperty('--mx', `${x}%`)
+    el.style.setProperty('--my', `${y}%`)
   }
 
   return (
     <main
+      ref={mainRef}
       onMouseMove={handleMouseMove}
+      style={{ '--mx': '50%', '--my': '35%' } as React.CSSProperties}
       className="relative flex-1 flex items-center justify-center overflow-hidden px-4 py-8 sm:px-8 sm:py-12"
     >
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 transition-opacity duration-300"
         style={{
-          background: `radial-gradient(600px circle at ${spotlight.x}% ${spotlight.y}%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 65%)`,
+          background:
+            'radial-gradient(600px circle at var(--mx) var(--my), color-mix(in srgb, var(--accent) 14%, transparent), transparent 65%)',
         }}
       />
 

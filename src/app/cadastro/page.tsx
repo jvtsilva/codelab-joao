@@ -27,10 +27,16 @@ declare global {
 
 function getSafeNextPath(rawNext: string | null): string {
   if (!rawNext) return '/dashboard'
-  if (!rawNext.startsWith('/') || rawNext.startsWith('//')) {
+  if (!rawNext.startsWith('/') || rawNext.startsWith('//') || rawNext.includes('\\')) {
     return '/dashboard'
   }
   return rawNext
+}
+
+function sanitizePreview(value: string, fallback: string, maxLen = 28): string {
+  const clean = value.replace(/[\r\n]+/g, ' ').trim()
+  if (!clean) return fallback
+  return clean.length > maxLen ? `${clean.slice(0, maxLen)}...` : clean
 }
 
 function CadastroFormContent() {
@@ -153,7 +159,11 @@ function CadastroFormContent() {
         createdScript.onload = null
       }
       if (widgetIdRef.current && window.turnstile) {
-        window.turnstile.remove(widgetIdRef.current)
+        try {
+          window.turnstile.remove(widgetIdRef.current)
+        } catch {
+          // Ignora erro caso o widget já tenha sido desmontado
+        }
         widgetIdRef.current = null
       }
       setTurnstileToken('')
@@ -163,7 +173,11 @@ function CadastroFormContent() {
   function resetTurnstile() {
     setTurnstileToken('')
     if (widgetIdRef.current && window.turnstile) {
-      window.turnstile.reset(widgetIdRef.current)
+      try {
+        window.turnstile.reset(widgetIdRef.current)
+      } catch {
+        // Ignora erro caso o widget não esteja pronto
+      }
     }
   }
 
@@ -245,6 +259,7 @@ function CadastroFormContent() {
           fullName: trimmedName,
           email: normalizedEmail,
           password,
+          acceptedTerms,
           turnstileToken,
         }),
       })
@@ -294,8 +309,8 @@ function CadastroFormContent() {
   }
 
   const isBusy = loadingGoogle || loadingEmail
-  const previewName = fullName.trim() || 'Novo Estudante'
-  const previewEmail = email.trim().toLowerCase() || 'estudante@codelab.dev'
+  const previewName = sanitizePreview(fullName, 'Novo Estudante')
+  const previewEmail = sanitizePreview(email.toLowerCase(), 'estudante@codelab.dev', 32)
 
   return (
     <div className="grid w-full max-w-md lg:max-w-5xl items-center gap-6 lg:grid-cols-12 lg:gap-8">
@@ -602,6 +617,7 @@ function CadastroFormContent() {
                   />
                   <button
                     type="button"
+                    aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
                     onClick={() => setShowPassword((prev) => !prev)}
                     className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg px-2.5 py-1 font-mono text-[11px] text-[var(--fg-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--fg)] cursor-pointer"
                   >
@@ -663,6 +679,9 @@ function CadastroFormContent() {
                   />
                   <button
                     type="button"
+                    aria-label={
+                      showConfirmPassword ? 'Ocultar confirmação de senha' : 'Mostrar confirmação de senha'
+                    }
                     onClick={() => setShowConfirmPassword((prev) => !prev)}
                     className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg px-2.5 py-1 font-mono text-[11px] text-[var(--fg-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--fg)] cursor-pointer"
                   >
@@ -743,26 +762,32 @@ function CadastroFormContent() {
 }
 
 export default function CadastroPage() {
-  const [spotlight, setSpotlight] = useState({ x: 50, y: 35 })
+  const mainRef = useRef<HTMLElement | null>(null)
 
   function handleMouseMove(e: React.MouseEvent<HTMLElement>) {
-    const rect = e.currentTarget.getBoundingClientRect()
+    const el = mainRef.current
+    if (!el) return
+    const rect = el.getBoundingClientRect()
     if (!rect.width || !rect.height) return
     const x = Math.round(((e.clientX - rect.left) / rect.width) * 100)
     const y = Math.round(((e.clientY - rect.top) / rect.height) * 100)
-    setSpotlight({ x, y })
+    el.style.setProperty('--mx', `${x}%`)
+    el.style.setProperty('--my', `${y}%`)
   }
 
   return (
     <main
+      ref={mainRef}
       onMouseMove={handleMouseMove}
+      style={{ '--mx': '50%', '--my': '35%' } as React.CSSProperties}
       className="relative flex-1 flex items-center justify-center overflow-hidden px-4 py-8 sm:px-8 sm:py-12"
     >
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0"
         style={{
-          background: `radial-gradient(620px circle at ${spotlight.x}% ${spotlight.y}%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 65%)`,
+          background:
+            'radial-gradient(620px circle at var(--mx) var(--my), color-mix(in srgb, var(--accent) 14%, transparent), transparent 65%)',
         }}
       />
 
