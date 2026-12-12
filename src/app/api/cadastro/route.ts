@@ -5,7 +5,6 @@ interface CadastroBody {
   fullName?: unknown
   email?: unknown
   password?: unknown
-  acceptedTerms?: unknown
   turnstileToken?: unknown
 }
 
@@ -75,7 +74,6 @@ export async function POST(request: Request) {
   const fullName = typeof payload.fullName === 'string' ? payload.fullName.trim() : ''
   const email = typeof payload.email === 'string' ? payload.email.trim().toLowerCase() : ''
   const password = typeof payload.password === 'string' ? payload.password : ''
-  const acceptedTerms = payload.acceptedTerms === true
   const turnstileToken =
     typeof payload.turnstileToken === 'string' ? payload.turnstileToken.trim() : ''
 
@@ -97,26 +95,9 @@ export async function POST(request: Request) {
     )
   }
 
-  if (!acceptedTerms) {
-    return NextResponse.json(
-      { error: 'Você precisa aceitar os Termos de Uso e a Política de Privacidade.' },
-      { status: 400 }
-    )
-  }
-
   if (!turnstileToken) {
     return NextResponse.json(
       { error: 'Complete a verificação anti-robô (Turnstile).' },
-      { status: 400 }
-    )
-  }
-
-  const clientIp = getClientIp(request)
-  const turnstileOk = await verifyTurnstile(turnstileToken, clientIp)
-
-  if (!turnstileOk) {
-    return NextResponse.json(
-      { error: 'Verificação anti-robô inválida ou expirada. Tente novamente.' },
       { status: 400 }
     )
   }
@@ -128,6 +109,8 @@ export async function POST(request: Request) {
     console.error('[api/cadastro] Erro ao inicializar cliente admin:', err)
     return NextResponse.json({ error: 'Configuração do servidor incompleta.' }, { status: 500 })
   }
+
+  const clientIp = getClientIp(request)
 
   if (clientIp) {
     const windowStart = new Date(Date.now() - SIGNUP_WINDOW_MS).toISOString()
@@ -151,6 +134,15 @@ export async function POST(request: Request) {
     }
   }
 
+  const turnstileOk = await verifyTurnstile(turnstileToken, clientIp)
+
+  if (!turnstileOk) {
+    return NextResponse.json(
+      { error: 'Verificação anti-robô inválida ou expirada. Tente novamente.' },
+      { status: 400 }
+    )
+  }
+
   const { data: created, error: createError } = await admin.auth.admin.createUser({
     email,
     password,
@@ -161,10 +153,7 @@ export async function POST(request: Request) {
   if (createError || !created.user) {
     const msg = (createError?.message ?? '').toLowerCase()
     if (msg.includes('already') || msg.includes('exists') || msg.includes('registered')) {
-      return NextResponse.json(
-        { error: 'Não foi possível concluir o cadastro com os dados informados.' },
-        { status: 409 }
-      )
+      return NextResponse.json({ error: 'Este e-mail já está em uso.' }, { status: 409 })
     }
 
     console.error('[api/cadastro] Erro ao criar usuário no Auth:', createError?.message)
