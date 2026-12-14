@@ -233,6 +233,130 @@ export const JS_CHALLENGES: JsChallenge[] = [
       { label: 'Array vazio', args: [[]], expected: 0 },
     ],
   },
+    {
+    slug: 'buscar-valor-lista',
+    number: 11,
+    title: 'Buscar Valor em Lista',
+    difficulty: 'Iniciante',
+    topic: 'Percorrer e Buscar em Arrays',
+    summary: 'Verifique se um elemento específico existe dentro de um array.',
+    statement:
+      'Implemente a função `contemValor(lista, alvo)` que percorre `lista` e retorna `true` se encontrar `alvo`, ou `false` caso contrário.',
+    functionName: 'contemValor',
+    starterCode: `function contemValor(lista, alvo) {
+  // Escreva sua lógica aqui
+}
+`,
+    hint: 'Percorra com um `for` de `0` até `lista.length - 1` e retorne `true` assim que `lista[i] === alvo`.',
+    testCases: [
+      { label: 'Valor presente no meio', args: [[10, 25, 40], 25], expected: true },
+      { label: 'Valor ausente', args: [[10, 25, 40], 99], expected: false },
+      { label: 'Lista vazia', args: [[], 10], expected: false },
+    ],
+  },
+  {
+    slug: 'validar-senha-simples',
+    number: 12,
+    title: 'Validação de Tamanho Mínimo',
+    difficulty: 'Iniciante',
+    topic: 'Validação de Entrada e Condicionais',
+    summary: 'Valide se um texto tem pelo menos o tamanho mínimo exigido.',
+    statement:
+      'Implemente a função `senhaValida(senha, tamanhoMinimo)` que retorna `true` se `senha` for uma string com comprimento maior ou igual a `tamanhoMinimo`, e `false` caso contrário.',
+    functionName: 'senhaValida',
+    starterCode: `function senhaValida(senha, tamanhoMinimo) {
+  // Escreva sua lógica aqui
+}
+`,
+    hint: 'Verifique `typeof senha === "string" && senha.length >= tamanhoMinimo`.',
+    testCases: [
+      { label: 'Senha dentro do tamanho mínimo', args: ['codelab123', 6], expected: true },
+      { label: 'Senha curta demais', args: ['abc', 6], expected: false },
+      { label: 'Senha no limite exato', args: ['1234', 4], expected: true },
+    ],
+  },
+  {
+    slug: 'soma-diagonal-matriz',
+    number: 13,
+    title: 'Soma da Diagonal Principal',
+    difficulty: 'Intermediário',
+    topic: 'Matrizes e Índices',
+    summary: 'Some os elementos da diagonal principal de uma matriz quadrada.',
+    statement:
+      'Implemente a função `somaDiagonal(matriz)` que recebe uma matriz quadrada de números (`n x n`) e retorna a soma dos elementos onde linha e coluna têm o mesmo índice (`matriz[i][i]`).',
+    functionName: 'somaDiagonal',
+    starterCode: `function somaDiagonal(matriz) {
+  // Escreva sua lógica aqui
+}
+`,
+    hint: 'Em uma matriz `n x n`, a diagonal principal é formada por `matriz[0][0]`, `matriz[1][1]`, e assim por diante.',
+    testCases: [
+      {
+        label: 'Matriz 2x2',
+        args: [
+          [
+            [2, 5],
+            [7, 3],
+          ],
+        ],
+        expected: 5,
+      },
+      {
+        label: 'Matriz 3x3',
+        args: [
+          [
+            [1, 2, 3],
+            [4, 5, 6],
+            [7, 8, 9],
+          ],
+        ],
+        expected: 15,
+      },
+      { label: 'Matriz vazia', args: [[]], expected: 0 },
+    ],
+  },
+  {
+    slug: 'ordenar-crescente',
+    number: 14,
+    title: 'Ordenar Números em Ordem Crescente',
+    difficulty: 'Intermediário',
+    topic: 'Ordenação Básica de Vetores',
+    summary: 'Retorne uma nova lista com os números ordenados do menor para o maior.',
+    statement:
+      'Implemente a função `ordenarCrescente(numeros)` que recebe um array de números e retorna um novo array ordenado em ordem crescente sem alterar o array original.',
+    functionName: 'ordenarCrescente',
+    starterCode: `function ordenarCrescente(numeros) {
+  // Escreva sua lógica aqui
+}
+`,
+    hint: 'Copie o array primeiro (`[...numeros]`) antes de ordenar para não mutar a entrada original.',
+    testCases: [
+      { label: 'Números fora de ordem', args: [[40, 10, 30, 20]], expected: [10, 20, 30, 40] },
+      { label: 'Inclui negativos e zero', args: [[5, -2, 0, 3]], expected: [-2, 0, 3, 5] },
+      { label: 'Array vazio', args: [[]], expected: [] },
+    ],
+  },
+  {
+    slug: 'calcular-preco-com-desconto',
+    number: 15,
+    title: 'Preço Final com Desconto',
+    difficulty: 'Intermediário',
+    topic: 'Funções, Parâmetros e Retorno',
+    summary: 'Calcule o valor final aplicando um percentual de desconto com validação.',
+    statement:
+      'Implemente a função `precoComDesconto(preco, percentual)` que calcula o preço final após aplicar `percentual` (ex.: `20` significa `20%`). Se `preco <= 0` ou `percentual < 0` ou `percentual > 100`, retorne `0`.',
+    functionName: 'precoComDesconto',
+    starterCode: `function precoComDesconto(preco, percentual) {
+  // Escreva sua lógica aqui
+}
+`,
+    hint: 'Valide os limites primeiro e depois calcule `preco * (1 - percentual / 100)`.',
+    testCases: [
+      { label: '20% de desconto em 100', args: [100, 20], expected: 80 },
+      { label: '0% de desconto', args: [50, 0], expected: 50 },
+      { label: 'Percentual inválido', args: [100, 150], expected: 0 },
+    ],
+  },
 ]
 
 export function getChallengeBySlug(slug: string): JsChallenge | undefined {
