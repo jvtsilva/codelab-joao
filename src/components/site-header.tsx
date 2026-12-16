@@ -52,6 +52,8 @@ function SiteHeaderShell({
     pathname === '/aulas' || (pathname ? pathname.startsWith('/aulas/') : false)
   const isDesafiosActive =
     pathname === '/desafios' || (pathname ? pathname.startsWith('/desafios/') : false)
+  const isTerminalActive =
+    pathname === '/terminal' || (pathname ? pathname.startsWith('/terminal/') : false)
 
   const navItemBase =
     'rounded-xl px-3.5 py-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]'
@@ -91,6 +93,13 @@ function SiteHeaderShell({
             className={`${navItemBase} ${isDesafiosActive ? navItemActive : navItemIdle}`}
           >
             Desafios
+          </Link>
+          <Link
+            href="/terminal"
+            aria-current={isTerminalActive ? 'page' : undefined}
+            className={`${navItemBase} ${isTerminalActive ? navItemActive : navItemIdle}`}
+          >
+            Terminal
           </Link>
 
           <div className="mx-1 h-5 w-px bg-[var(--border)]" aria-hidden="true" />
@@ -183,6 +192,16 @@ function SiteHeaderShell({
               }`}
             >
               Desafios
+            </Link>
+            <Link
+              href="/terminal"
+              onClick={closeMenu}
+              aria-current={isTerminalActive ? 'page' : undefined}
+              className={`min-h-[42px] flex items-center ${navItemBase} ${
+                isTerminalActive ? navItemActive : navItemIdle
+              }`}
+            >
+              Terminal
             </Link>
 
             <div className="mt-1.5 border-t border-[var(--border)] pt-3" onClick={closeMenu}>
