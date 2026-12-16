@@ -14,7 +14,7 @@ const INITIAL_CODE = `// Escreva seu código JavaScript aqui e aperte Ctrl+Enter
 const somar = (a, b) => a + b;
 
 console.log("Soma:", somar(15, 27));
-return ["JS", "Next.js", "Terminal"].join(" • ");
+return ["JS", "Next.js", "Editor"].join(" • ");
 `
 
 const JS_KEYWORDS = new Set([
@@ -119,7 +119,7 @@ function renderHighlightedCode(source: string, isDark: boolean) {
             return (
               <span
                 key={tokIdx}
-                className={isDark ? 'text-[#569cd6] font-medium' : 'text-sky-700 font-semibold'}
+                className={isDark ? 'font-medium text-[#569cd6]' : 'font-semibold text-sky-700'}
               >
                 {tok}
               </span>
@@ -131,7 +131,7 @@ function renderHighlightedCode(source: string, isDark: boolean) {
             return (
               <span
                 key={tokIdx}
-                className={isDark ? 'text-[#dcdcaa]' : 'text-violet-700 font-medium'}
+                className={isDark ? 'text-[#dcdcaa]' : 'font-medium text-violet-700'}
               >
                 {tok}
               </span>
@@ -177,7 +177,7 @@ export function CodeTerminal() {
     {
       id: 'init',
       type: 'info',
-      text: 'Editor + Terminal prontos. Escreva em cima, rode com Ctrl+Enter ou digite comandos embaixo ("help", "clear").',
+      text: 'Editor pronto. Escreva em cima, rode com Ctrl+Enter ou digite comandos no terminal abaixo ("help", "clear", "run").',
     },
   ])
   const [cmdInput, setCmdInput] = useState('')
@@ -448,10 +448,10 @@ export function CodeTerminal() {
         <div
           ref={gutterRef}
           aria-hidden="true"
-          className={`w-12 shrink-0 select-none overflow-hidden py-3 pr-3 text-right text-xs leading-6 ${
+          className={`w-12 shrink-0 select-none overflow-hidden border-r py-3 pr-3 text-right text-xs leading-6 ${
             isDark
-              ? 'border-r border-[#2b2b2b] bg-[#1e1e1e] text-[#6e7681]'
-              : 'border-r border-slate-200 bg-slate-100/80 text-slate-400'
+              ? 'border-[#2b2b2b] bg-[#1e1e1e] text-[#6e7681]'
+              : 'border-slate-200 bg-slate-100/80 text-slate-400'
           }`}
         >
           {Array.from({ length: lineCount }, (_, idx) => (
@@ -483,7 +483,9 @@ export function CodeTerminal() {
             spellCheck={false}
             aria-label="Editor de código"
             className={`relative z-10 h-full w-full resize-none bg-transparent py-3 px-4 text-[13px] leading-6 text-transparent focus:outline-none ${
-              isDark ? 'caret-sky-400 selection:bg-sky-500/25' : 'caret-sky-700 selection:bg-sky-300/40'
+              isDark
+                ? 'caret-sky-400 selection:bg-sky-500/25'
+                : 'caret-sky-700 selection:bg-sky-300/40'
             }`}
           />
         </div>

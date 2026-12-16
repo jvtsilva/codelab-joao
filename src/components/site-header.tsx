@@ -99,7 +99,7 @@ function SiteHeaderShell({
             aria-current={isTerminalActive ? 'page' : undefined}
             className={`${navItemBase} ${isTerminalActive ? navItemActive : navItemIdle}`}
           >
-            Terminal
+            Editor
           </Link>
 
           <div className="mx-1 h-5 w-px bg-[var(--border)]" aria-hidden="true" />
@@ -201,7 +201,7 @@ function SiteHeaderShell({
                 isTerminalActive ? navItemActive : navItemIdle
               }`}
             >
-              Terminal
+              Editor
             </Link>
 
             <div className="mt-1.5 border-t border-[var(--border)] pt-3" onClick={closeMenu}>
