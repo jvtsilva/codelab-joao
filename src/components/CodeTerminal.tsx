@@ -10,7 +10,7 @@ interface LogEntry {
   text: string
 }
 
-const INITIAL_CODE = `// Escreva seu código JavaScript aqui e aperte Ctrl+Enter (ou clique em Rodar)
+const INITIAL_CODE = `// Escreva seu código JS e aperte Ctrl+Enter (ou clique em Rodar)
 const somar = (a, b) => a + b;
 
 console.log("Soma:", somar(15, 27));
@@ -83,7 +83,7 @@ function renderHighlightedCode(source: string, isDark: boolean) {
     const tokens = codePart.match(tokenRegex) || []
 
     return (
-      <div key={lineIdx} className="min-h-6 whitespace-pre leading-6">
+      <div key={lineIdx} className="min-h-6 whitespace-pre-wrap break-words leading-6">
         {tokens.map((tok, tokIdx) => {
           if (/^\s+$/.test(tok)) {
             return <React.Fragment key={tokIdx}>{tok}</React.Fragment>
@@ -95,10 +95,7 @@ function renderHighlightedCode(source: string, isDark: boolean) {
             (tok.startsWith('`') && tok.endsWith('`'))
           ) {
             return (
-              <span
-                key={tokIdx}
-                className={isDark ? 'text-[#ce9178]' : 'text-amber-700'}
-              >
+              <span key={tokIdx} className={isDark ? 'text-[#ce9178]' : 'text-amber-700'}>
                 {tok}
               </span>
             )
@@ -106,10 +103,7 @@ function renderHighlightedCode(source: string, isDark: boolean) {
 
           if (/^\d+(?:\.\d+)?$/.test(tok)) {
             return (
-              <span
-                key={tokIdx}
-                className={isDark ? 'text-[#b5cea8]' : 'text-emerald-700'}
-              >
+              <span key={tokIdx} className={isDark ? 'text-[#b5cea8]' : 'text-emerald-700'}>
                 {tok}
               </span>
             )
@@ -140,29 +134,21 @@ function renderHighlightedCode(source: string, isDark: boolean) {
 
           if (/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(tok)) {
             return (
-              <span
-                key={tokIdx}
-                className={isDark ? 'text-[#9cdcfe]' : 'text-slate-900'}
-              >
+              <span key={tokIdx} className={isDark ? 'text-[#9cdcfe]' : 'text-slate-900'}>
                 {tok}
               </span>
             )
           }
 
           return (
-            <span
-              key={tokIdx}
-              className={isDark ? 'text-[#d4d4d4]' : 'text-slate-600'}
-            >
+            <span key={tokIdx} className={isDark ? 'text-[#d4d4d4]' : 'text-slate-600'}>
               {tok}
             </span>
           )
         })}
 
         {commentPart && (
-          <span
-            className={isDark ? 'italic text-[#6a9955]' : 'italic text-emerald-800/75'}
-          >
+          <span className={isDark ? 'italic text-[#6a9955]' : 'italic text-emerald-800/75'}>
             {commentPart}
           </span>
         )}
@@ -177,7 +163,7 @@ export function CodeTerminal() {
     {
       id: 'init',
       type: 'info',
-      text: 'Editor pronto. Escreva em cima, rode com Ctrl+Enter ou digite comandos no terminal abaixo ("help", "clear", "run").',
+      text: 'Ctrl+Enter para rodar · comandos: run, clear, help',
     },
   ])
   const [cmdInput, setCmdInput] = useState('')
@@ -220,7 +206,6 @@ export function CodeTerminal() {
     if (!el) return
     if (highlightRef.current) {
       highlightRef.current.scrollTop = el.scrollTop
-      highlightRef.current.scrollLeft = el.scrollLeft
     }
     if (gutterRef.current) {
       gutterRef.current.scrollTop = el.scrollTop
@@ -350,13 +335,7 @@ export function CodeTerminal() {
     if (lower === 'help') {
       appendLog(
         'info',
-        [
-          'Comandos do terminal:',
-          '  run            executa o código do editor acima',
-          '  clear          limpa o terminal',
-          '  help           mostra esta ajuda',
-          '  <expressão JS> avalia código direto no prompt (ex: 2 + 2)',
-        ].join('\n')
+        ['run  roda script.js', 'clear  limpa', 'JS  avalia expressão'].join('\n')
       )
       return
     }
@@ -396,17 +375,17 @@ export function CodeTerminal() {
 
   return (
     <div
-      className={`flex h-[calc(100dvh-64px)] w-full flex-col overflow-hidden font-mono text-sm transition-colors ${
+      className={`flex min-h-[calc(100dvh-64px)] w-full flex-col font-mono text-sm transition-colors lg:h-[calc(100dvh-64px)] lg:overflow-hidden ${
         isDark ? 'bg-[#1e1e1e] text-[#d4d4d4]' : 'bg-[#f8fafc] text-slate-800'
       }`}
     >
       {/* Barra de aba do editor */}
       <div
-        className={`flex h-10 shrink-0 items-center justify-between border-b px-3 text-xs ${
+        className={`flex min-h-10 shrink-0 flex-wrap items-center justify-between gap-2 border-b px-2.5 py-1.5 text-xs sm:px-3 ${
           isDark ? 'border-[#2d2d2d] bg-[#252526]' : 'border-slate-200 bg-white'
         }`}
       >
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-2">
           <span
             className={`rounded px-2.5 py-1 font-medium ${
               isDark
@@ -416,39 +395,39 @@ export function CodeTerminal() {
           >
             script.js
           </span>
-          <span className={isDark ? 'text-zinc-500' : 'text-slate-400'}>
-            Ctrl+Enter para rodar
+          <span className={`hidden sm:inline ${isDark ? 'text-zinc-500' : 'text-slate-400'}`}>
+            Ctrl+Enter
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <button
             type="button"
             onClick={() => void handleRunEditor()}
-            className="cursor-pointer rounded bg-emerald-600 px-3 py-1 text-xs font-semibold text-white hover:bg-emerald-500"
+            className="cursor-pointer rounded bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-500 sm:px-3"
           >
             ▶ Rodar
           </button>
           <button
             type="button"
             onClick={() => setCode('')}
-            className={`cursor-pointer rounded border px-2.5 py-1 text-xs ${
+            className={`cursor-pointer rounded border px-2 py-1 text-xs sm:px-2.5 ${
               isDark
                 ? 'border-[#3c3c3c] bg-[#2d2d2d] text-zinc-300 hover:bg-[#383838]'
                 : 'border-slate-200 bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
-            Limpar código
+            Limpar
           </button>
         </div>
       </div>
 
-      {/* Área superior: Editor de código com cores estilo VS Code */}
-      <div className="flex min-h-0 flex-1 overflow-hidden">
+      {/* Área superior: Editor de código com quebra automática */}
+      <div className="flex min-h-[250px] flex-1 overflow-hidden">
         <div
           ref={gutterRef}
           aria-hidden="true"
-          className={`w-12 shrink-0 select-none overflow-hidden border-r py-3 pr-3 text-right text-xs leading-6 ${
+          className={`w-10 shrink-0 select-none overflow-hidden border-r py-3 pr-2 text-right text-xs leading-6 sm:w-12 sm:pr-3 ${
             isDark
               ? 'border-[#2b2b2b] bg-[#1e1e1e] text-[#6e7681]'
               : 'border-slate-200 bg-slate-100/80 text-slate-400'
@@ -462,14 +441,14 @@ export function CodeTerminal() {
         </div>
 
         <div
-          className={`relative min-h-0 flex-1 overflow-hidden ${
+          className={`relative min-h-0 min-w-0 flex-1 overflow-hidden ${
             isDark ? 'bg-[#1e1e1e]' : 'bg-white'
           }`}
         >
           <div
             ref={highlightRef}
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 overflow-hidden py-3 px-4 text-[13px] leading-6"
+            className="pointer-events-none absolute inset-0 overflow-hidden px-3 py-3 text-[13px] leading-6 sm:px-4"
           >
             {renderHighlightedCode(code, isDark)}
           </div>
@@ -481,8 +460,9 @@ export function CodeTerminal() {
             onScroll={syncScroll}
             onKeyDown={handleEditorKeyDown}
             spellCheck={false}
+            wrap="soft"
             aria-label="Editor de código"
-            className={`relative z-10 h-full w-full resize-none bg-transparent py-3 px-4 text-[13px] leading-6 text-transparent focus:outline-none ${
+            className={`relative z-10 h-full w-full resize-none overflow-x-hidden overflow-y-auto whitespace-pre-wrap break-words bg-transparent px-3 py-3 text-[13px] leading-6 text-transparent focus:outline-none sm:px-4 ${
               isDark
                 ? 'caret-sky-400 selection:bg-sky-500/25'
                 : 'caret-sky-700 selection:bg-sky-300/40'
@@ -491,28 +471,28 @@ export function CodeTerminal() {
         </div>
       </div>
 
-      {/* Painel inferior: Terminal estilo VS Code */}
+      {/* Painel inferior: Saída */}
       <section
-        aria-label="Terminal integrado"
+        aria-label="Saída"
         onClick={() => cmdInputRef.current?.focus()}
-        className={`flex h-[42%] min-h-[210px] shrink-0 flex-col border-t ${
+        className={`flex h-[34dvh] min-h-[175px] shrink-0 flex-col border-t pb-12 lg:h-[40%] lg:min-h-[210px] lg:pb-0 ${
           isDark ? 'border-[#333333] bg-[#181818]' : 'border-slate-200 bg-[#f1f5f9]'
         }`}
       >
         {/* Abas do painel inferior */}
         <div
-          className={`flex h-9 shrink-0 items-center justify-between border-b px-3 text-xs ${
+          className={`flex h-9 shrink-0 items-center justify-between border-b px-2.5 text-xs sm:px-3 ${
             isDark ? 'border-[#2b2b2b] bg-[#1f1f1f]' : 'border-slate-200 bg-white'
           }`}
         >
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3 sm:gap-4">
             <button
               type="button"
               onClick={(e) => {
                 e.stopPropagation()
                 setActiveTab('console')
               }}
-              className={`cursor-pointer py-2 text-xs uppercase tracking-wider ${
+              className={`cursor-pointer py-2 text-[11px] uppercase tracking-wider sm:text-xs ${
                 activeTab === 'console'
                   ? isDark
                     ? 'border-b border-sky-400 font-semibold text-white'
@@ -522,7 +502,7 @@ export function CodeTerminal() {
                     : 'text-slate-500 hover:text-slate-800'
               }`}
             >
-              Terminal
+              Console
             </button>
 
             <button
@@ -531,7 +511,7 @@ export function CodeTerminal() {
                 e.stopPropagation()
                 setActiveTab('problems')
               }}
-              className={`flex cursor-pointer items-center gap-1.5 py-2 text-xs uppercase tracking-wider ${
+              className={`flex cursor-pointer items-center gap-1.5 py-2 text-[11px] uppercase tracking-wider sm:text-xs ${
                 activeTab === 'problems'
                   ? isDark
                     ? 'border-b border-sky-400 font-semibold text-white'
@@ -567,12 +547,12 @@ export function CodeTerminal() {
           </button>
         </div>
 
-        {/* Saída do terminal / problemas */}
-        <div className="min-h-0 flex-1 space-y-1.5 overflow-y-auto px-4 py-2.5 text-[13px]">
+        {/* Saída */}
+        <div className="min-h-0 flex-1 space-y-1.5 overflow-y-auto px-3 py-2.5 text-[13px] sm:px-4">
           {activeTab === 'problems' ? (
             problemCount === 0 ? (
               <div className={isDark ? 'text-zinc-500' : 'text-slate-500'}>
-                Nenhum problema encontrado no último código executado.
+                Sem erros.
               </div>
             ) : (
               logs
@@ -590,7 +570,7 @@ export function CodeTerminal() {
             )
           ) : logs.length === 0 ? (
             <div className={isDark ? 'text-zinc-600' : 'text-slate-400'}>
-              Terminal limpo.
+              Vazio.
             </div>
           ) : (
             logs.map((entry) => {
@@ -661,11 +641,11 @@ export function CodeTerminal() {
           <div ref={logsEndRef} />
         </div>
 
-        {/* Prompt interativo do terminal */}
+        {/* Prompt */}
         <form
           onSubmit={handleCmdSubmit}
           onClick={(e) => e.stopPropagation()}
-          className={`flex shrink-0 items-center gap-2 border-t px-4 py-2 ${
+          className={`flex shrink-0 items-center gap-2 border-t px-3 py-2 sm:px-4 ${
             isDark ? 'border-[#2a2a2a] bg-[#181818]' : 'border-slate-200 bg-white'
           }`}
         >
@@ -682,10 +662,10 @@ export function CodeTerminal() {
             value={cmdInput}
             onChange={(e) => setCmdInput(e.target.value)}
             onKeyDown={handleCmdKeyDown}
-            placeholder='Digite "run", "clear", "help" ou uma expressão JS...'
+            placeholder="run, clear, help ou JS..."
             autoComplete="off"
             spellCheck={false}
-            className={`w-full bg-transparent text-[13px] focus:outline-none ${
+            className={`min-w-0 w-full bg-transparent text-[13px] focus:outline-none ${
               isDark
                 ? 'text-zinc-100 placeholder-zinc-600'
                 : 'text-slate-900 placeholder-slate-400'
