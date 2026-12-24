@@ -205,18 +205,15 @@ html[data-holiday="christmas"] .christmas-cta-shine:focus-visible {
   0%,
   100% {
     opacity: 1;
-    transform: scale(1.08);
   }
   50% {
-    opacity: 0.5;
-    transform: scale(0.92);
+    opacity: 0.25;
   }
 }
 
 .christmas-bulb-anim {
-  animation: christmas-bulb-pulse 1.35s ease-in-out infinite;
-  transform-box: fill-box;
-  transform-origin: center;
+  animation: christmas-bulb-pulse 0.9s ease-in-out infinite;
+  will-change: opacity;
 }
 
 html[data-holiday="christmas"] ::selection {

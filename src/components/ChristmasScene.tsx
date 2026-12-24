@@ -29,8 +29,24 @@ function getGarlandPoint(x: number, span = 120, viewBoxHeight = 42) {
 
 export function ChristmasTreeAccent({ className = '' }: { className?: string }) {
   const { isChristmas } = useHoliday()
+  const [phase, setPhase] = useState(0)
+
+  useEffect(() => {
+    if (!isChristmas) return
+    const id = window.setInterval(() => {
+      setPhase((prev) => (prev + 1) % 2)
+    }, 550)
+    return () => window.clearInterval(id)
+  }, [isChristmas])
 
   if (!isChristmas) return null
+
+  const treeBulbs = [
+    { cx: 18, cy: 32, fill: '#ef4444', onPhase: 0 },
+    { cx: 30, cy: 34, fill: '#fde047', onPhase: 1 },
+    { cx: 15, cy: 43, fill: '#fde047', onPhase: 1 },
+    { cx: 33, cy: 43, fill: '#ef4444', onPhase: 0 },
+  ]
 
   return (
     <svg
@@ -60,37 +76,16 @@ export function ChristmasTreeAccent({ className = '' }: { className?: string }) 
         strokeWidth="1"
       />
       <rect x="20" y="46" width="8" height="8" rx="1.5" fill="#78350f" />
-      <circle
-        cx="18"
-        cy="32"
-        r="2.6"
-        fill="#ef4444"
-        className="christmas-bulb-anim"
-      />
-      <circle
-        cx="30"
-        cy="34"
-        r="2.6"
-        fill="#fde047"
-        className="christmas-bulb-anim"
-        style={{ animationDelay: '0.3s' }}
-      />
-      <circle
-        cx="15"
-        cy="43"
-        r="2.6"
-        fill="#fde047"
-        className="christmas-bulb-anim"
-        style={{ animationDelay: '0.6s' }}
-      />
-      <circle
-        cx="33"
-        cy="43"
-        r="2.6"
-        fill="#ef4444"
-        className="christmas-bulb-anim"
-        style={{ animationDelay: '0.9s' }}
-      />
+      {treeBulbs.map((bulb, i) => (
+        <circle
+          key={i}
+          cx={bulb.cx}
+          cy={bulb.cy}
+          r="2.6"
+          fill={bulb.fill}
+          opacity={phase === bulb.onPhase ? 1 : 0.28}
+        />
+      ))}
     </svg>
   )
 }
@@ -98,6 +93,7 @@ export function ChristmasTreeAccent({ className = '' }: { className?: string }) 
 export function ChristmasGarland() {
   const { isChristmas } = useHoliday()
   const [isMobile, setIsMobile] = useState(false)
+  const [blinkStep, setBlinkStep] = useState(0)
 
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 639px)')
@@ -106,6 +102,14 @@ export function ChristmasGarland() {
     mq.addEventListener('change', update)
     return () => mq.removeEventListener('change', update)
   }, [])
+
+  useEffect(() => {
+    if (!isChristmas) return
+    const id = window.setInterval(() => {
+      setBlinkStep((prev) => (prev + 1) % 3)
+    }, 480)
+    return () => window.clearInterval(id)
+  }, [isChristmas])
 
   if (!isChristmas) return null
 
@@ -127,28 +131,16 @@ export function ChristmasGarland() {
     const x = 18 + t * (width - 36)
     const pt = getGarlandPoint(x, span, viewBoxHeight)
     const palette = BULB_PALETTE[i % BULB_PALETTE.length]
+    const isLit = (i + blinkStep) % 3 !== 0
 
     return {
       ...pt,
       xPct: (x / width) * 100,
       fill: palette.fill,
       glow: palette.glow,
-      delay: `${(i % 6) * 0.22}s`,
+      isLit,
     }
   })
-
-  const leftX = 18
-  const rightX = width - 18
-  const bows = [
-    {
-      ...getGarlandPoint(leftX, span, viewBoxHeight),
-      xPct: (leftX / width) * 100,
-    },
-    {
-      ...getGarlandPoint(rightX, span, viewBoxHeight),
-      xPct: (rightX / width) * 100,
-    },
-  ]
 
   return (
     <div
@@ -198,15 +190,6 @@ export function ChristmasGarland() {
             >
               <circle
                 cx="0"
-                cy="12"
-                r="7.5"
-                fill={b.fill}
-                fillOpacity="0.16"
-                className="christmas-bulb-anim dark:fill-opacity-25"
-                style={{ animationDelay: b.delay }}
-              />
-              <circle
-                cx="0"
                 cy="0"
                 r="2.6"
                 fill="#14532d"
@@ -223,65 +206,29 @@ export function ChristmasGarland() {
                 stroke="#713f12"
                 strokeWidth="0.7"
               />
-              <path
-                d="M0 4.5 C 5 7.5, 5.8 14.5, 0 18.5 C -5.8 14.5, -5 7.5, 0 4.5 Z"
-                fill={b.fill}
-                stroke="#fef08a"
-                strokeWidth="0.8"
-                className="christmas-bulb-anim"
-                style={{ animationDelay: b.delay }}
-              />
-              <ellipse
-                cx="-1.6"
-                cy="10"
-                rx="1.3"
-                ry="2.5"
-                fill="#ffffff"
-                fillOpacity="0.9"
-                className="christmas-bulb-anim"
-                style={{ animationDelay: b.delay }}
-              />
-            </svg>
-          </div>
-        ))}
-
-        {bows.map((bow, i) => (
-          <div
-            key={i}
-            style={{
-              left: `${bow.xPct}%`,
-              top: `${bow.yPct}%`,
-              transform: `translate(-50%, -4px) scale(${isMobile ? 1.05 : 1})`,
-            }}
-            className="absolute origin-center"
-          >
-            <svg
-              width="24"
-              height="16"
-              viewBox="-12 -5 24 16"
-              fill="none"
-              className="overflow-visible"
-            >
-              <path
-                d="M-8 -3 L0 2 L-7 8 Z"
-                fill="#dc2626"
-                stroke="#fef08a"
-                strokeWidth="0.7"
-              />
-              <path
-                d="M8 -3 L0 2 L7 8 Z"
-                fill="#dc2626"
-                stroke="#fef08a"
-                strokeWidth="0.7"
-              />
-              <circle
-                cx="0"
-                cy="2"
-                r="3.4"
-                fill="#facc15"
-                stroke="#713f12"
-                strokeWidth="0.8"
-              />
+              <g opacity={b.isLit ? 1 : 0.22}>
+                <circle
+                  cx="0"
+                  cy="12"
+                  r="7.5"
+                  fill={b.fill}
+                  fillOpacity={b.isLit ? 0.24 : 0.06}
+                />
+                <path
+                  d="M0 4.5 C 5 7.5, 5.8 14.5, 0 18.5 C -5.8 14.5, -5 7.5, 0 4.5 Z"
+                  fill={b.fill}
+                  stroke="#fef08a"
+                  strokeWidth="0.8"
+                />
+                <ellipse
+                  cx="-1.6"
+                  cy="10"
+                  rx="1.3"
+                  ry="2.5"
+                  fill="#ffffff"
+                  fillOpacity={b.isLit ? 0.92 : 0.25}
+                />
+              </g>
             </svg>
           </div>
         ))}
@@ -292,8 +239,24 @@ export function ChristmasGarland() {
 
 export function ChristmasFooterSleigh() {
   const { isChristmas } = useHoliday()
+  const [phase, setPhase] = useState(0)
+
+  useEffect(() => {
+    if (!isChristmas) return
+    const id = window.setInterval(() => {
+      setPhase((prev) => (prev + 1) % 2)
+    }, 520)
+    return () => window.clearInterval(id)
+  }, [isChristmas])
 
   if (!isChristmas) return null
+
+  const footerBulbs = [
+    { cx: 16, cy: 14, r: 5.2, fill: '#dc2626', onPhase: 0 },
+    { cx: 38, cy: 16, r: 5.2, fill: '#facc15', onPhase: 1 },
+    { cx: 60, cy: 14, r: 5.2, fill: '#22c55e', onPhase: 0 },
+    { cx: 82, cy: 16, r: 5.2, fill: '#ef4444', onPhase: 1 },
+  ]
 
   return (
     <div
@@ -304,37 +267,16 @@ export function ChristmasFooterSleigh() {
         <ChristmasTreeAccent className="shrink-0" />
         <svg width="96" height="24" viewBox="0 0 120 30" fill="none">
           <path d="M2 3 H118" stroke="#14532d" strokeWidth="1.6" />
-          <circle
-            cx="16"
-            cy="14"
-            r="5.2"
-            fill="#dc2626"
-            className="christmas-bulb-anim"
-          />
-          <circle
-            cx="38"
-            cy="16"
-            r="5.2"
-            fill="#facc15"
-            className="christmas-bulb-anim"
-            style={{ animationDelay: '0.25s' }}
-          />
-          <circle
-            cx="60"
-            cy="14"
-            r="5.2"
-            fill="#22c55e"
-            className="christmas-bulb-anim"
-            style={{ animationDelay: '0.5s' }}
-          />
-          <circle
-            cx="82"
-            cy="16"
-            r="5.2"
-            fill="#ef4444"
-            className="christmas-bulb-anim"
-            style={{ animationDelay: '0.75s' }}
-          />
+          {footerBulbs.map((bulb, i) => (
+            <circle
+              key={i}
+              cx={bulb.cx}
+              cy={bulb.cy}
+              r={bulb.r}
+              fill={bulb.fill}
+              opacity={phase === bulb.onPhase ? 1 : 0.25}
+            />
+          ))}
           <path d="M100 6 L109 13 L100 20 L104.5 13 Z" fill="#facc15" />
         </svg>
         <span className="hidden font-mono text-[10px] font-medium text-amber-500 dark:text-amber-200/85 sm:inline">
