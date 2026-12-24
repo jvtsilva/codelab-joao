@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { useHoliday } from '@/components/HolidayProvider'
 import { HomeAuthActions } from '@/components/home-auth-actions'
 import { ThemeToggle } from '@/components/theme-toggle'
 
@@ -14,6 +15,7 @@ function SiteHeaderShell({
   isInteractive: boolean
 }) {
   const [menuOpen, setMenuOpen] = useState(false)
+  const { isChristmas } = useHoliday()
 
   useEffect(() => {
     if (!isInteractive) return
@@ -63,7 +65,7 @@ function SiteHeaderShell({
     'text-[var(--fg-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--fg)]'
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg-elevated)]/95 shadow-xs">
+    <header className="z-40 border-b border-[var(--border)] bg-[var(--bg-elevated)]/95 shadow-xs">
       <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
         <Link
           href="/"
@@ -71,14 +73,20 @@ function SiteHeaderShell({
           className="group inline-flex min-h-[38px] items-center gap-2 rounded-xl px-2 font-mono text-sm font-bold tracking-tight text-[var(--fg)] hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         >
           <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg border border-[var(--accent)]/35 bg-[var(--accent)]/10 text-xs text-[var(--accent)] motion-safe:transition-transform motion-safe:duration-150 group-hover:border-[var(--accent)]">
-            &gt;_
+            {isChristmas ? '🎄' : '>_'}
           </span>
-          <span>
-            codelab_<span className="text-[var(--accent)]">joão</span>
+          <span className="inline-flex items-center gap-2">
+            <span>
+              codelab_<span className="text-[var(--accent)]">joão</span>
+            </span>
+            {isChristmas && (
+              <span className="hidden rounded-full border border-[var(--accent)]/30 bg-[var(--accent)]/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--accent)] sm:inline-flex">
+                Natal
+              </span>
+            )}
           </span>
         </Link>
 
-        {/* Navegação Desktop */}
         <nav aria-label="Menu principal" className="hidden md:flex items-center gap-2">
           <Link
             href="/aulas"
@@ -104,7 +112,7 @@ function SiteHeaderShell({
 
           <div className="mx-1 h-5 w-px bg-[var(--border)]" aria-hidden="true" />
 
-          <div className="[&_button]:inline-flex [&_button]:min-h-[36px] [&_button]:items-center [&_button]:gap-1.5 [&_button]:rounded-xl [&_button]:border [&_button]:border-[var(--border)] [&_button]:bg-[var(--bg)] [&_button]:px-3 [&_button]:py-1.5 [&_button]:font-sans [&_button]:text-sm [&_button]:font-medium [&_button]:text-[var(--fg-muted)] [&_button]:hover:border-[var(--accent)] [&_button]:hover:bg-[var(--bg-subtle)] [&_button]:hover:text-[var(--fg)] [&_button]:focus-visible:outline-none [&_button]:focus-visible:ring-2 [&_button]:focus-visible:ring-[var(--accent)] [&_button]:cursor-pointer">
+          <div className="[&_button]:inline-flex [&_button]:min-h-[36px] [&_button]:items-center [&_button]:gap-1.5 [&_button]:rounded-xl [&_button]:border [&_button]:border-[var(--border)] [&_button]:bg-[var(--bg)] [&_button]:px-3 [&_button]:py-1.5 [&_button]:font-sans [&_button]:text-sm [&_button]:font-medium [&_button]:text-[var(--fg-muted)] [&_button]:hover:border-[var(--accent)] [&_button]:hover:bg-[var(--bg-subtle)] [&_button]:hover:text-[var(--fg)] [&_button]:focus-visible:outline-none [&_button]:focus-visible:ring-2 focus-visible:ring-[var(--accent)] [&_button]:cursor-pointer">
             <ThemeToggle />
           </div>
 
@@ -117,9 +125,8 @@ function SiteHeaderShell({
           </Suspense>
         </nav>
 
-        {/* Controles Mobile (Tema + Botão Menu) */}
         <div className="flex items-center gap-2 md:hidden">
-          <div className="[&_button]:inline-flex [&_button]:h-10 [&_button]:items-center [&_button]:gap-1.5 [&_button]:rounded-xl [&_button]:border [&_button]:border-[var(--border)] [&_button]:bg-[var(--bg)] [&_button]:px-3 [&_button]:font-sans [&_button]:text-xs [&_button]:font-medium [&_button]:text-[var(--fg-muted)] [&_button]:hover:border-[var(--accent)] [&_button]:hover:text-[var(--fg)] [&_button]:focus-visible:outline-none [&_button]:focus-visible:ring-2 [&_button]:focus-visible:ring-[var(--accent)] [&_button]:cursor-pointer">
+          <div className="[&_button]:inline-flex [&_button]:h-10 [&_button]:items-center [&_button]:gap-1.5 [&_button]:rounded-xl [&_button]:border [&_button]:border-[var(--border)] [&_button]:bg-[var(--bg)] [&_button]:px-3 [&_button]:font-sans [&_button]:text-xs [&_button]:font-medium [&_button]:text-[var(--fg-muted)] [&_button]:hover:border-[var(--accent)] [&_button]:hover:text-[var(--fg)] [&_button]:focus-visible:outline-none [&_button]:focus-visible:ring-2 focus-visible:ring-[var(--accent)] [&_button]:cursor-pointer">
             <ThemeToggle />
           </div>
 
@@ -165,7 +172,6 @@ function SiteHeaderShell({
         </div>
       </div>
 
-      {/* Menu Dropdown Mobile */}
       {menuOpen && (
         <nav
           id="mobile-nav-menu"

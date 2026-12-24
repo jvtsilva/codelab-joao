@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useRef, useState } from 'react'
+import { isChristmasActive } from '@/lib/holiday'
 
 type LogType = 'cmd' | 'out' | 'err' | 'warn' | 'info'
 
@@ -15,6 +16,17 @@ const somar = (a, b) => a + b;
 
 console.log("Soma:", somar(15, 27));
 return ["JS", "Next.js", "Editor"].join(" • ");
+`
+
+const CHRISTMAS_CODE = `// Feliz Natal! Aperte Ctrl+Enter (ou clique em Rodar)
+const presentes = ["Lógica", "JS", "Deploy"];
+const arvore = (altura) =>
+  Array.from({ length: altura }, (_, i) =>
+    " ".repeat(altura - i - 1) + "*".repeat(i * 2 + 1)
+  ).join("\\n");
+
+console.log(arvore(5));
+return "Boas festas • " + presentes.join(", ");
 `
 
 const JS_KEYWORDS = new Set([
@@ -60,6 +72,10 @@ function detectDarkTheme(): boolean {
   return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? true
 }
 
+function detectChristmasHoliday(): boolean {
+  return isChristmasActive()
+}
+
 function formatValue(val: unknown): string {
   if (typeof val === 'string') return val
   if (typeof val === 'number' || typeof val === 'boolean' || val === null) return String(val)
@@ -72,7 +88,7 @@ function formatValue(val: unknown): string {
   }
 }
 
-function renderHighlightedCode(source: string, isDark: boolean) {
+function renderHighlightedCode(source: string, isDark: boolean, isChristmas: boolean) {
   return source.split('\n').map((line, lineIdx) => {
     const commentIndex = line.indexOf('//')
     const codePart = commentIndex >= 0 ? line.slice(0, commentIndex) : line
@@ -95,7 +111,16 @@ function renderHighlightedCode(source: string, isDark: boolean) {
             (tok.startsWith('`') && tok.endsWith('`'))
           ) {
             return (
-              <span key={tokIdx} className={isDark ? 'text-[#ce9178]' : 'text-amber-700'}>
+              <span
+                key={tokIdx}
+                className={
+                  isChristmas
+                    ? 'text-[var(--syntax-string)]'
+                    : isDark
+                      ? 'text-[#ce9178]'
+                      : 'text-amber-700'
+                }
+              >
                 {tok}
               </span>
             )
@@ -103,7 +128,16 @@ function renderHighlightedCode(source: string, isDark: boolean) {
 
           if (/^\d+(?:\.\d+)?$/.test(tok)) {
             return (
-              <span key={tokIdx} className={isDark ? 'text-[#b5cea8]' : 'text-emerald-700'}>
+              <span
+                key={tokIdx}
+                className={
+                  isChristmas
+                    ? 'text-[var(--syntax-number)]'
+                    : isDark
+                      ? 'text-[#b5cea8]'
+                      : 'text-emerald-700'
+                }
+              >
                 {tok}
               </span>
             )
@@ -113,7 +147,13 @@ function renderHighlightedCode(source: string, isDark: boolean) {
             return (
               <span
                 key={tokIdx}
-                className={isDark ? 'font-medium text-[#569cd6]' : 'font-semibold text-sky-700'}
+                className={
+                  isChristmas
+                    ? 'font-semibold text-[var(--accent)]'
+                    : isDark
+                      ? 'font-medium text-[#569cd6]'
+                      : 'font-semibold text-sky-700'
+                }
               >
                 {tok}
               </span>
@@ -125,7 +165,13 @@ function renderHighlightedCode(source: string, isDark: boolean) {
             return (
               <span
                 key={tokIdx}
-                className={isDark ? 'text-[#dcdcaa]' : 'font-medium text-violet-700'}
+                className={
+                  isChristmas
+                    ? 'font-medium text-[var(--syntax-fn)]'
+                    : isDark
+                      ? 'text-[#dcdcaa]'
+                      : 'font-medium text-violet-700'
+                }
               >
                 {tok}
               </span>
@@ -148,7 +194,15 @@ function renderHighlightedCode(source: string, isDark: boolean) {
         })}
 
         {commentPart && (
-          <span className={isDark ? 'italic text-[#6a9955]' : 'italic text-emerald-800/75'}>
+          <span
+            className={
+              isChristmas
+                ? 'italic text-[var(--success)]/85'
+                : isDark
+                  ? 'italic text-[#6a9955]'
+                  : 'italic text-emerald-800/75'
+            }
+          >
             {commentPart}
           </span>
         )}
@@ -158,6 +212,9 @@ function renderHighlightedCode(source: string, isDark: boolean) {
 }
 
 export function CodeTerminal() {
+  const [isDark, setIsDark] = useState(true)
+  const [isChristmas, setIsChristmas] = useState(false)
+  const [hasEditedCode, setHasEditedCode] = useState(false)
   const [code, setCode] = useState(INITIAL_CODE)
   const [logs, setLogs] = useState<LogEntry[]>([
     {
@@ -171,7 +228,6 @@ export function CodeTerminal() {
   const [histIndex, setHistIndex] = useState<number | null>(null)
   const [activeTab, setActiveTab] = useState<'console' | 'problems'>('console')
   const [problemCount, setProblemCount] = useState(0)
-  const [isDark, setIsDark] = useState(true)
 
   const editorRef = useRef<HTMLTextAreaElement>(null)
   const highlightRef = useRef<HTMLDivElement>(null)
@@ -180,22 +236,34 @@ export function CodeTerminal() {
   const logsEndRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    setIsDark(detectDarkTheme())
-    const observer = new MutationObserver(() => setIsDark(detectDarkTheme()))
+    const syncAppearance = () => {
+      const dark = detectDarkTheme()
+      const christmas = detectChristmasHoliday()
+      setIsDark(dark)
+      setIsChristmas((prev) => {
+        if (prev !== christmas && !hasEditedCode) {
+          setCode(christmas ? CHRISTMAS_CODE : INITIAL_CODE)
+        }
+        return christmas
+      })
+    }
+
+    syncAppearance()
+
+    const observer = new MutationObserver(syncAppearance)
     observer.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ['class', 'data-theme'],
+      attributeFilter: ['class', 'data-theme', 'data-holiday'],
     })
 
     const mq = window.matchMedia?.('(prefers-color-scheme: dark)')
-    const onSchemeChange = () => setIsDark(detectDarkTheme())
-    mq?.addEventListener?.('change', onSchemeChange)
+    mq?.addEventListener?.('change', syncAppearance)
 
     return () => {
       observer.disconnect()
-      mq?.removeEventListener?.('change', onSchemeChange)
+      mq?.removeEventListener?.('change', syncAppearance)
     }
-  }, [])
+  }, [hasEditedCode])
 
   useEffect(() => {
     logsEndRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -302,6 +370,7 @@ export function CodeTerminal() {
       const start = e.currentTarget.selectionStart
       const end = e.currentTarget.selectionEnd
       const nextValue = `${code.slice(0, start)}  ${code.slice(end)}`
+      setHasEditedCode(true)
       setCode(nextValue)
       requestAnimationFrame(() => {
         if (!editorRef.current) return
@@ -379,7 +448,6 @@ export function CodeTerminal() {
         isDark ? 'bg-[#1e1e1e] text-[#d4d4d4]' : 'bg-[#f8fafc] text-slate-800'
       }`}
     >
-      {/* Barra de aba do editor */}
       <div
         className={`flex min-h-10 shrink-0 flex-wrap items-center justify-between gap-2 border-b px-2.5 py-1.5 text-xs sm:px-3 ${
           isDark ? 'border-[#2d2d2d] bg-[#252526]' : 'border-slate-200 bg-white'
@@ -388,12 +456,14 @@ export function CodeTerminal() {
         <div className="flex min-w-0 items-center gap-2">
           <span
             className={`rounded px-2.5 py-1 font-medium ${
-              isDark
-                ? 'border-t-2 border-sky-400 bg-[#1e1e1e] text-sky-400'
-                : 'border-t-2 border-sky-600 bg-slate-100 text-sky-700'
+              isChristmas
+                ? 'border-t-2 border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--accent)]'
+                : isDark
+                  ? 'border-t-2 border-sky-400 bg-[#1e1e1e] text-sky-400'
+                  : 'border-t-2 border-sky-600 bg-slate-100 text-sky-700'
             }`}
           >
-            script.js
+            {isChristmas ? '🎄 script.js' : 'script.js'}
           </span>
           <span className={`hidden sm:inline ${isDark ? 'text-zinc-500' : 'text-slate-400'}`}>
             Ctrl+Enter
@@ -404,13 +474,16 @@ export function CodeTerminal() {
           <button
             type="button"
             onClick={() => void handleRunEditor()}
-            className="cursor-pointer rounded bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-500 sm:px-3"
+            className="cursor-pointer rounded bg-[var(--success)] px-2.5 py-1 text-xs font-semibold text-white hover:opacity-90 sm:px-3"
           >
             ▶ Rodar
           </button>
           <button
             type="button"
-            onClick={() => setCode('')}
+            onClick={() => {
+              setHasEditedCode(true)
+              setCode('')
+            }}
             className={`cursor-pointer rounded border px-2 py-1 text-xs sm:px-2.5 ${
               isDark
                 ? 'border-[#3c3c3c] bg-[#2d2d2d] text-zinc-300 hover:bg-[#383838]'
@@ -422,7 +495,6 @@ export function CodeTerminal() {
         </div>
       </div>
 
-      {/* Área superior: Editor de código com quebra automática */}
       <div className="flex min-h-[250px] flex-1 overflow-hidden">
         <div
           ref={gutterRef}
@@ -450,13 +522,16 @@ export function CodeTerminal() {
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 overflow-hidden px-3 py-3 text-[13px] leading-6 sm:px-4"
           >
-            {renderHighlightedCode(code, isDark)}
+            {renderHighlightedCode(code, isDark, isChristmas)}
           </div>
 
           <textarea
             ref={editorRef}
             value={code}
-            onChange={(e) => setCode(e.target.value)}
+            onChange={(e) => {
+              setHasEditedCode(true)
+              setCode(e.target.value)
+            }}
             onScroll={syncScroll}
             onKeyDown={handleEditorKeyDown}
             spellCheck={false}
@@ -464,14 +539,13 @@ export function CodeTerminal() {
             aria-label="Editor de código"
             className={`relative z-10 h-full w-full resize-none overflow-x-hidden overflow-y-auto whitespace-pre-wrap break-words bg-transparent px-3 py-3 text-[13px] leading-6 text-transparent focus:outline-none sm:px-4 ${
               isDark
-                ? 'caret-sky-400 selection:bg-sky-500/25'
-                : 'caret-sky-700 selection:bg-sky-300/40'
+                ? 'caret-[var(--accent)] selection:bg-[var(--accent)]/25'
+                : 'caret-[var(--accent)] selection:bg-[var(--accent)]/20'
             }`}
           />
         </div>
       </div>
 
-      {/* Painel inferior: Saída */}
       <section
         aria-label="Saída"
         onClick={() => cmdInputRef.current?.focus()}
@@ -479,7 +553,6 @@ export function CodeTerminal() {
           isDark ? 'border-[#333333] bg-[#181818]' : 'border-slate-200 bg-[#f1f5f9]'
         }`}
       >
-        {/* Abas do painel inferior */}
         <div
           className={`flex h-9 shrink-0 items-center justify-between border-b px-2.5 text-xs sm:px-3 ${
             isDark ? 'border-[#2b2b2b] bg-[#1f1f1f]' : 'border-slate-200 bg-white'
@@ -495,8 +568,8 @@ export function CodeTerminal() {
               className={`cursor-pointer py-2 text-[11px] uppercase tracking-wider sm:text-xs ${
                 activeTab === 'console'
                   ? isDark
-                    ? 'border-b border-sky-400 font-semibold text-white'
-                    : 'border-b border-sky-600 font-semibold text-slate-900'
+                    ? 'border-b border-[var(--accent)] font-semibold text-white'
+                    : 'border-b border-[var(--accent)] font-semibold text-slate-900'
                   : isDark
                     ? 'text-zinc-400 hover:text-zinc-200'
                     : 'text-slate-500 hover:text-slate-800'
@@ -514,8 +587,8 @@ export function CodeTerminal() {
               className={`flex cursor-pointer items-center gap-1.5 py-2 text-[11px] uppercase tracking-wider sm:text-xs ${
                 activeTab === 'problems'
                   ? isDark
-                    ? 'border-b border-sky-400 font-semibold text-white'
-                    : 'border-b border-sky-600 font-semibold text-slate-900'
+                    ? 'border-b border-[var(--accent)] font-semibold text-white'
+                    : 'border-b border-[var(--accent)] font-semibold text-slate-900'
                   : isDark
                     ? 'text-zinc-400 hover:text-zinc-200'
                     : 'text-slate-500 hover:text-slate-800'
@@ -547,7 +620,6 @@ export function CodeTerminal() {
           </button>
         </div>
 
-        {/* Saída */}
         <div className="min-h-0 flex-1 space-y-1.5 overflow-y-auto px-3 py-2.5 text-[13px] sm:px-4">
           {activeTab === 'problems' ? (
             problemCount === 0 ? (
@@ -577,16 +649,10 @@ export function CodeTerminal() {
               if (entry.type === 'cmd') {
                 return (
                   <div key={entry.id} className="whitespace-pre-wrap break-words">
-                    <span
-                      className={`mr-2 select-none font-semibold ${
-                        isDark ? 'text-emerald-400' : 'text-emerald-700'
-                      }`}
-                    >
+                    <span className="mr-2 select-none font-semibold text-[var(--success)]">
                       $&gt;
                     </span>
-                    <span className={isDark ? 'text-sky-300' : 'text-sky-700'}>
-                      {entry.text}
-                    </span>
+                    <span className="text-[var(--accent)]">{entry.text}</span>
                   </div>
                 )
               }
@@ -618,9 +684,7 @@ export function CodeTerminal() {
                 return (
                   <div
                     key={entry.id}
-                    className={`whitespace-pre-wrap break-words ${
-                      isDark ? 'text-sky-300' : 'text-sky-700'
-                    }`}
+                    className="whitespace-pre-wrap break-words text-[var(--accent)]"
                   >
                     {entry.text}
                   </div>
@@ -641,7 +705,6 @@ export function CodeTerminal() {
           <div ref={logsEndRef} />
         </div>
 
-        {/* Prompt */}
         <form
           onSubmit={handleCmdSubmit}
           onClick={(e) => e.stopPropagation()}
@@ -649,13 +712,7 @@ export function CodeTerminal() {
             isDark ? 'border-[#2a2a2a] bg-[#181818]' : 'border-slate-200 bg-white'
           }`}
         >
-          <span
-            className={`select-none font-semibold ${
-              isDark ? 'text-emerald-400' : 'text-emerald-700'
-            }`}
-          >
-            $&gt;
-          </span>
+          <span className="select-none font-semibold text-[var(--success)]">$&gt;</span>
           <input
             ref={cmdInputRef}
             type="text"

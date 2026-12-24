@@ -280,7 +280,7 @@ function CadastroFormContent() {
 
   if (checkingSession) {
     return (
-      <div className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6 sm:p-8 text-center font-mono text-sm text-[var(--fg-muted)] shadow-2xl">
+      <div className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6 sm:p-8 text-center font-mono text-sm text-[var(--fg-muted)] shadow-xl">
         <span className="inline-flex items-center gap-2.5">
           <span className="h-2.5 w-2.5 rounded-full bg-[var(--accent)]" />
           <span>verificando sessão...</span>
@@ -296,21 +296,12 @@ function CadastroFormContent() {
   return (
     <div className="grid w-full max-w-md lg:max-w-5xl items-center gap-6 lg:grid-cols-12 lg:gap-8">
       <div className="hidden lg:block lg:col-span-6 space-y-4">
-        <div className="group relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] shadow-xl transition-transform duration-150 hover:-translate-y-0.5">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-[var(--accent)]/20 blur-3xl opacity-75"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-20 -left-16 h-44 w-44 rounded-full bg-[var(--accent)]/15 blur-3xl"
-          />
-
+        <div className="group relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] shadow-lg transition-transform duration-150 hover:-translate-y-0.5">
           <div className="relative flex items-center justify-between border-b border-[var(--border)] bg-[var(--bg-subtle)] px-4 py-3">
             <div className="flex items-center gap-2" aria-hidden="true">
-              <span className="h-3 w-3 rounded-full bg-rose-500/80 transition-transform duration-150 group-hover:scale-110" />
-              <span className="h-3 w-3 rounded-full bg-amber-400/80 transition-transform duration-150 group-hover:scale-110" />
-              <span className="h-3 w-3 rounded-full bg-emerald-400/80 transition-transform duration-150 group-hover:scale-110" />
+              <span className="h-3 w-3 rounded-full bg-rose-500/80" />
+              <span className="h-3 w-3 rounded-full bg-amber-400/80" />
+              <span className="h-3 w-3 rounded-full bg-emerald-400/80" />
             </div>
 
             <span className="font-mono text-xs text-[var(--fg-muted)]">
@@ -330,7 +321,7 @@ function CadastroFormContent() {
             <div className="flex gap-4">
               <div
                 aria-hidden="true"
-                className="select-none text-right text-[var(--fg-muted)]/40"
+                className="select-none text-right text-[var(--fg-muted)]/45"
               >
                 <div>01</div>
                 <div>02</div>
@@ -345,13 +336,24 @@ function CadastroFormContent() {
                   <span className="text-[var(--fg)]">aluno</span> = {'{'}
                 </p>
                 <p className="text-[var(--fg-muted)] pl-4">
-                  nome: <span className="text-amber-400">&apos;{previewName}&apos;</span>,
+                  nome:{' '}
+                  <span className="text-amber-700 dark:text-amber-400">
+                    &apos;{previewName}&apos;
+                  </span>
+                  ,
                 </p>
                 <p className="text-[var(--fg-muted)] pl-4">
-                  email: <span className="text-sky-400">&apos;{previewEmail}&apos;</span>,
+                  email:{' '}
+                  <span className="text-sky-700 dark:text-sky-400">
+                    &apos;{previewEmail}&apos;
+                  </span>
+                  ,
                 </p>
                 <p className="text-[var(--fg-muted)] pl-4">
-                  metodo: <span className="text-emerald-400">&apos;{mode}&apos;</span>
+                  metodo:{' '}
+                  <span className="text-emerald-700 dark:text-emerald-400">
+                    &apos;{mode}&apos;
+                  </span>
                   <span
                     aria-hidden="true"
                     className="ml-1.5 inline-block h-3.5 w-2 translate-y-0.5 bg-[var(--accent)]"
@@ -396,13 +398,8 @@ function CadastroFormContent() {
         </div>
       </div>
 
-      <div className="lg:col-span-6 relative group/card">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -inset-1 rounded-3xl bg-gradient-to-tr from-[var(--accent)]/40 via-[var(--accent)]/10 to-[var(--accent)]/35 blur-xl opacity-75"
-        />
-
-        <div className="relative rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-5 sm:p-7 shadow-2xl">
+      <div className="lg:col-span-6 relative">
+        <div className="relative rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-5 sm:p-7 shadow-xl">
           <div className="mb-6 flex items-start justify-between gap-3">
             <div className="min-w-0">
               <Link
@@ -441,7 +438,7 @@ function CadastroFormContent() {
                 type="button"
                 onClick={handleGoogleSignUp}
                 disabled={isBusy}
-                className="flex min-h-[48px] w-full items-center justify-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 py-3 text-sm font-semibold text-[var(--fg)] shadow-sm transition-transform duration-150 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:bg-[var(--bg-subtle)] hover:shadow-md active:translate-y-0 active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+                className="flex min-h-[48px] w-full items-center justify-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 py-3 text-sm font-semibold text-[var(--fg)] shadow-sm transition-transform duration-150 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:bg-[var(--bg-subtle)] active:translate-y-0 active:scale-[0.99] disabled:opacity-60 cursor-pointer"
               >
                 <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                   <path
@@ -481,7 +478,7 @@ function CadastroFormContent() {
                   setTurnstileToken('')
                   setMode('email')
                 }}
-                className="flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-xl bg-[var(--accent)] px-4 py-3 text-sm font-semibold text-[var(--accent-fg)] shadow-lg shadow-[var(--accent)]/20 transition-transform duration-150 hover:-translate-y-0.5 hover:bg-[var(--accent-hover)] hover:shadow-xl hover:shadow-[var(--accent)]/30 active:translate-y-0 active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+                className="flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-xl bg-[var(--accent)] px-4 py-3 text-sm font-semibold text-[var(--accent-fg)] shadow-lg shadow-[var(--accent)]/20 transition-transform duration-150 hover:-translate-y-0.5 hover:bg-[var(--accent-hover)] active:translate-y-0 active:scale-[0.99] disabled:opacity-60 cursor-pointer"
               >
                 <svg
                   className="h-4 w-4 shrink-0"
@@ -554,7 +551,7 @@ function CadastroFormContent() {
                     if (error) setError(null)
                   }}
                   placeholder="Seu nome"
-                  className="min-h-[44px] w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5 text-sm text-[var(--fg)] shadow-inner outline-none transition-[border-color,box-shadow] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20"
+                  className="min-h-[44px] w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5 text-sm text-[var(--fg)] outline-none transition-[border-color,box-shadow] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20"
                 />
               </div>
 
@@ -575,7 +572,7 @@ function CadastroFormContent() {
                     if (error) setError(null)
                   }}
                   placeholder="voce@exemplo.com"
-                  className="min-h-[44px] w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5 text-sm text-[var(--fg)] shadow-inner outline-none transition-[border-color,box-shadow] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20"
+                  className="min-h-[44px] w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5 text-sm text-[var(--fg)] outline-none transition-[border-color,box-shadow] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20"
                 />
               </div>
 
@@ -596,7 +593,7 @@ function CadastroFormContent() {
                       if (error) setError(null)
                     }}
                     placeholder="Mínimo 8 caracteres (letras e números)"
-                    className="min-h-[44px] w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] py-2.5 pl-3.5 pr-16 text-sm text-[var(--fg)] shadow-inner outline-none transition-[border-color,box-shadow] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20"
+                    className="min-h-[44px] w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] py-2.5 pl-3.5 pr-16 text-sm text-[var(--fg)] outline-none transition-[border-color,box-shadow] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20"
                   />
                   <button
                     type="button"
@@ -612,7 +609,7 @@ function CadastroFormContent() {
                     <span
                       className={`rounded-md border px-2 py-0.5 ${
                         hasMinLength
-                          ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-500'
+                          ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
                           : 'border-[var(--border)] text-[var(--fg-muted)]'
                       }`}
                     >
@@ -621,7 +618,7 @@ function CadastroFormContent() {
                     <span
                       className={`rounded-md border px-2 py-0.5 ${
                         hasLetter
-                          ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-500'
+                          ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
                           : 'border-[var(--border)] text-[var(--fg-muted)]'
                       }`}
                     >
@@ -630,7 +627,7 @@ function CadastroFormContent() {
                     <span
                       className={`rounded-md border px-2 py-0.5 ${
                         hasNumber
-                          ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-500'
+                          ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
                           : 'border-[var(--border)] text-[var(--fg-muted)]'
                       }`}
                     >
@@ -657,7 +654,7 @@ function CadastroFormContent() {
                       if (error) setError(null)
                     }}
                     placeholder="Repita a senha"
-                    className="min-h-[44px] w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] py-2.5 pl-3.5 pr-16 text-sm text-[var(--fg)] shadow-inner outline-none transition-[border-color,box-shadow] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20"
+                    className="min-h-[44px] w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] py-2.5 pl-3.5 pr-16 text-sm text-[var(--fg)] outline-none transition-[border-color,box-shadow] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20"
                   />
                   <button
                     type="button"
@@ -671,7 +668,9 @@ function CadastroFormContent() {
                 {confirmPassword.length > 0 && (
                   <p
                     className={`mt-1.5 font-mono text-[11px] ${
-                      passwordsMatch ? 'text-emerald-500' : 'text-[var(--danger)]'
+                      passwordsMatch
+                        ? 'text-emerald-600 dark:text-emerald-400'
+                        : 'text-[var(--danger)]'
                     }`}
                   >
                     {passwordsMatch ? '✓ As senhas coincidem' : '✕ As senhas ainda não coincidem'}
@@ -721,7 +720,7 @@ function CadastroFormContent() {
               <button
                 type="submit"
                 disabled={isBusy}
-                className="min-h-[48px] w-full rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[var(--accent-fg)] shadow-lg shadow-[var(--accent)]/20 transition-transform duration-150 hover:-translate-y-0.5 hover:bg-[var(--accent-hover)] hover:shadow-xl hover:shadow-[var(--accent)]/30 active:translate-y-0 active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+                className="min-h-[48px] w-full rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[var(--accent-fg)] shadow-lg shadow-[var(--accent)]/20 transition-transform duration-150 hover:-translate-y-0.5 hover:bg-[var(--accent-hover)] active:translate-y-0 active:scale-[0.99] disabled:opacity-60 cursor-pointer"
               >
                 {loadingEmail ? 'Criando conta...' : 'Criar conta gratuita'}
               </button>
@@ -741,48 +740,36 @@ function CadastroFormContent() {
 }
 
 export default function CadastroPage() {
-  const [spotlight, setSpotlight] = useState({ x: 50, y: 35 })
+  const spotlightRef = useRef<HTMLDivElement | null>(null)
 
   function handleMouseMove(e: React.MouseEvent<HTMLElement>) {
+    const el = spotlightRef.current
+    if (!el) return
     const rect = e.currentTarget.getBoundingClientRect()
     if (!rect.width || !rect.height) return
     const x = Math.round(((e.clientX - rect.left) / rect.width) * 100)
     const y = Math.round(((e.clientY - rect.top) / rect.height) * 100)
-    setSpotlight({ x, y })
+    el.style.background = `radial-gradient(620px circle at ${x}% ${y}%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 65%)`
   }
 
   return (
     <main
       onMouseMove={handleMouseMove}
-      className="relative flex-1 flex items-center justify-center overflow-hidden px-4 py-8 sm:px-8 sm:py-12"
+      className="relative flex flex-1 items-center justify-center overflow-x-clip px-4 py-8 sm:px-8 sm:py-12"
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0"
-        style={{
-          background: `radial-gradient(620px circle at ${spotlight.x}% ${spotlight.y}%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 65%)`,
-        }}
+        className="pointer-events-none fixed inset-0 z-0 bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] bg-[size:2.5rem_2.5rem] opacity-25 [mask-image:radial-gradient(ellipse_85%_80%_at_50%_35%,#000_35%,transparent_100%)]"
       />
 
       <div
+        ref={spotlightRef}
         aria-hidden="true"
-        className="pointer-events-none absolute -top-36 left-1/2 h-[26rem] w-[48rem] -translate-x-1/2 rounded-full bg-[var(--accent)]/15 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-32 left-1/4 h-80 w-80 rounded-full bg-[var(--accent)]/10 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-1/3 right-1/6 h-72 w-72 rounded-full bg-[var(--accent)]/10 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] bg-[size:2.5rem_2.5rem] opacity-30 [mask-image:radial-gradient(ellipse_85%_80%_at_50%_50%,#000_40%,transparent_100%)]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_45%,var(--bg)_100%)] opacity-75"
+        className="pointer-events-none fixed inset-0 z-[1]"
+        style={{
+          background:
+            'radial-gradient(620px circle at 50% 35%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 65%)',
+        }}
       />
 
       <div className="relative z-10 flex w-full justify-center">

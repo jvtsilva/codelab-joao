@@ -122,27 +122,32 @@ function LoginFormContent() {
       })
     }
 
+    const existingScript = document.querySelector<HTMLScriptElement>(
+      'script[src^="https://challenges.cloudflare.com/turnstile/v0/api.js"]'
+    )
+
+    let createdScript: HTMLScriptElement | null = null
+
     if (window.turnstile) {
       mountWidget()
+    } else if (existingScript) {
+      existingScript.addEventListener('load', mountWidget)
     } else {
-      const existingScript = document.querySelector<HTMLScriptElement>(
-        'script[src^="https://challenges.cloudflare.com/turnstile/v0/api.js"]'
-      )
-
-      if (existingScript) {
-        existingScript.addEventListener('load', mountWidget)
-      } else {
-        const script = document.createElement('script')
-        script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
-        script.async = true
-        script.defer = true
-        script.onload = mountWidget
-        document.head.appendChild(script)
-      }
+      const script = document.createElement('script')
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+      script.async = true
+      script.defer = true
+      script.onload = mountWidget
+      document.head.appendChild(script)
+      createdScript = script
     }
 
     return () => {
       active = false
+      existingScript?.removeEventListener('load', mountWidget)
+      if (createdScript) {
+        createdScript.onload = null
+      }
       if (widgetIdRef.current && window.turnstile) {
         window.turnstile.remove(widgetIdRef.current)
         widgetIdRef.current = null
@@ -231,9 +236,9 @@ function LoginFormContent() {
 
   if (checkingSession) {
     return (
-      <div className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)]/90 p-6 sm:p-8 text-center font-mono text-sm text-[var(--fg-muted)] shadow-2xl backdrop-blur-xl">
+      <div className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6 sm:p-8 text-center font-mono text-sm text-[var(--fg-muted)] shadow-xl">
         <span className="inline-flex items-center gap-2.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-[var(--accent)] animate-ping" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[var(--accent)]" />
           <span>verificando sessão...</span>
         </span>
       </div>
@@ -248,21 +253,12 @@ function LoginFormContent() {
     <div className="grid w-full max-w-md lg:max-w-5xl items-center gap-6 lg:grid-cols-12 lg:gap-8">
       {/* Arte / Estúdio de Código: oculto no celular, visível apenas em telas maiores (lg+) */}
       <div className="hidden lg:block lg:col-span-7 space-y-4">
-        <div className="group relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)]/85 shadow-xl backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--accent)]/60">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-[var(--accent)]/25 blur-3xl transition-opacity duration-500 group-hover:opacity-100 opacity-75"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-20 -left-16 h-44 w-44 rounded-full bg-[var(--accent)]/15 blur-3xl"
-          />
-
-          <div className="relative flex items-center justify-between border-b border-[var(--border)] bg-[var(--bg-subtle)]/80 px-4 py-3">
+        <div className="group relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] shadow-lg transition-transform duration-150 hover:-translate-y-0.5">
+          <div className="relative flex items-center justify-between border-b border-[var(--border)] bg-[var(--bg-subtle)] px-4 py-3">
             <div className="flex items-center gap-2" aria-hidden="true">
-              <span className="h-3 w-3 rounded-full bg-rose-500/80 transition-transform duration-200 group-hover:scale-110" />
-              <span className="h-3 w-3 rounded-full bg-amber-400/80 transition-transform duration-200 group-hover:scale-110" />
-              <span className="h-3 w-3 rounded-full bg-emerald-400/80 transition-transform duration-200 group-hover:scale-110" />
+              <span className="h-3 w-3 rounded-full bg-rose-500/80" />
+              <span className="h-3 w-3 rounded-full bg-amber-400/80" />
+              <span className="h-3 w-3 rounded-full bg-emerald-400/80" />
             </div>
 
             <span className="font-mono text-xs text-[var(--fg-muted)]">
@@ -273,7 +269,7 @@ function LoginFormContent() {
             </span>
 
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent)]/35 bg-[var(--accent)]/10 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[var(--accent)]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)] animate-pulse" />
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
               live
             </span>
           </div>
@@ -282,7 +278,7 @@ function LoginFormContent() {
             <div className="flex gap-4">
               <div
                 aria-hidden="true"
-                className="select-none text-right text-[var(--fg-muted)]/40"
+                className="select-none text-right text-[var(--fg-muted)]/45"
               >
                 <div>01</div>
                 <div>02</div>
@@ -298,24 +294,30 @@ function LoginFormContent() {
                   <span className="text-[var(--fg)]">desafios</span>
                   {' } '}
                   <span className="text-[var(--accent)]">from</span>{' '}
-                  <span className="text-emerald-500">&apos;@codelab/joao&apos;</span>
+                  <span className="text-emerald-700 dark:text-emerald-400">
+                    &apos;@codelab/joao&apos;
+                  </span>
                 </p>
                 <p className="text-[var(--fg-muted)]">
                   <span className="text-[var(--accent)]">const</span>{' '}
                   <span className="text-[var(--fg)]">modo</span> ={' '}
-                  <span className="text-amber-400">&apos;{mode}&apos;</span>
+                  <span className="text-amber-700 dark:text-amber-400">
+                    &apos;{mode}&apos;
+                  </span>
                 </p>
                 <p className="text-[var(--fg-muted)]">
                   <span className="text-[var(--accent)]">const</span>{' '}
                   <span className="text-[var(--fg)]">alvo</span> ={' '}
-                  <span className="text-sky-400">&apos;{previewIdentity}&apos;</span>
+                  <span className="text-sky-700 dark:text-sky-400">
+                    &apos;{previewIdentity}&apos;
+                  </span>
                 </p>
                 <p className="text-[var(--fg-muted)]">
                   <span className="text-[var(--accent)]">await</span> trilha.
                   <span className="text-[var(--fg)]">desbloquearProgresso</span>(alvo)
                   <span
                     aria-hidden="true"
-                    className="ml-1 inline-block h-3.5 w-2 translate-y-0.5 bg-[var(--accent)] animate-pulse"
+                    className="ml-1 inline-block h-3.5 w-2 translate-y-0.5 bg-[var(--accent)]"
                   />
                 </p>
                 <p className="text-[var(--fg-muted)]/75">
@@ -325,14 +327,14 @@ function LoginFormContent() {
             </div>
           </div>
 
-          <div className="relative flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] bg-[var(--bg-subtle)]/50 px-4 py-2.5 sm:px-6 font-mono text-[11px] text-[var(--fg-muted)]">
+          <div className="relative flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] bg-[var(--bg-subtle)] px-4 py-2.5 sm:px-6 font-mono text-[11px] text-[var(--fg-muted)]">
             <span>JS · Lógica · Desafios</span>
             <span className="text-[var(--accent)]">destino: {nextPath}</span>
           </div>
         </div>
 
         <div className="grid grid-cols-3 gap-3">
-          <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)]/75 p-3.5 backdrop-blur-md transition hover:border-[var(--accent)]/50">
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-3.5">
             <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--fg-muted)]">
               Aulas
             </p>
@@ -340,7 +342,7 @@ function LoginFormContent() {
               Passo a passo
             </p>
           </div>
-          <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)]/75 p-3.5 backdrop-blur-md transition hover:border-[var(--accent)]/50">
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-3.5">
             <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--fg-muted)]">
               Prática
             </p>
@@ -348,7 +350,7 @@ function LoginFormContent() {
               Desafios reais
             </p>
           </div>
-          <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)]/75 p-3.5 backdrop-blur-md transition hover:border-[var(--accent)]/50">
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-3.5">
             <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--fg-muted)]">
               Acesso
             </p>
@@ -360,18 +362,13 @@ function LoginFormContent() {
       </div>
 
       {/* Card principal de autenticação */}
-      <div className="lg:col-span-5 relative group/card">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -inset-1 rounded-3xl bg-gradient-to-tr from-[var(--accent)]/40 via-[var(--accent)]/10 to-[var(--accent)]/35 blur-xl opacity-75 transition-opacity duration-300 group-hover/card:opacity-100"
-        />
-
-        <div className="relative rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)]/95 p-5 sm:p-7 shadow-2xl backdrop-blur-xl">
+      <div className="lg:col-span-5 relative">
+        <div className="relative rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-5 sm:p-7 shadow-xl">
           <div className="mb-6 flex items-start justify-between gap-3">
             <div className="min-w-0">
               <Link
                 href="/"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)]/80 px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-[var(--accent)] transition hover:border-[var(--accent)]"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)] px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-[var(--accent)] transition-transform duration-150 hover:border-[var(--accent)]"
               >
                 <span>&larr;</span>
                 <span>Codelab João</span>
@@ -414,7 +411,7 @@ function LoginFormContent() {
                 type="button"
                 onClick={handleGoogleLogin}
                 disabled={isBusy}
-                className="flex min-h-[48px] w-full items-center justify-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 py-3 text-sm font-semibold text-[var(--fg)] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:bg-[var(--bg-subtle)] hover:shadow-md active:translate-y-0 active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+                className="flex min-h-[48px] w-full items-center justify-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 py-3 text-sm font-semibold text-[var(--fg)] shadow-sm transition-transform duration-150 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:bg-[var(--bg-subtle)] active:translate-y-0 active:scale-[0.99] disabled:opacity-60 cursor-pointer"
               >
                 <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                   <path
@@ -439,7 +436,7 @@ function LoginFormContent() {
 
               <div className="relative flex items-center py-1.5">
                 <div className="flex-grow border-t border-[var(--border)]" />
-                <span className="mx-3 rounded-full border border-[var(--border)]/80 bg-[var(--bg-subtle)]/80 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-widest text-[var(--fg-muted)]">
+                <span className="mx-3 rounded-full border border-[var(--border)]/80 bg-[var(--bg-subtle)] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-widest text-[var(--fg-muted)]">
                   ou
                 </span>
                 <div className="flex-grow border-t border-[var(--border)]" />
@@ -453,7 +450,7 @@ function LoginFormContent() {
                   setLoadingEmail(false)
                   setMode('email')
                 }}
-                className="flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-xl bg-[var(--accent)] px-4 py-3 text-sm font-semibold text-[var(--accent-fg)] shadow-lg shadow-[var(--accent)]/20 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--accent-hover)] hover:shadow-xl hover:shadow-[var(--accent)]/30 active:translate-y-0 active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+                className="flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-xl bg-[var(--accent)] px-4 py-3 text-sm font-semibold text-[var(--accent-fg)] shadow-lg shadow-[var(--accent)]/20 transition-transform duration-150 hover:-translate-y-0.5 hover:bg-[var(--accent-hover)] active:translate-y-0 active:scale-[0.99] disabled:opacity-60 cursor-pointer"
               >
                 <svg
                   className="h-4 w-4 shrink-0"
@@ -506,7 +503,7 @@ function LoginFormContent() {
                     if (error) setError(null)
                   }}
                   placeholder="voce@exemplo.com"
-                  className="min-h-[44px] w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5 text-sm text-[var(--fg)] shadow-inner outline-none transition focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20"
+                  className="min-h-[44px] w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5 text-sm text-[var(--fg)] outline-none transition focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20"
                 />
               </div>
 
@@ -527,7 +524,7 @@ function LoginFormContent() {
                       if (error) setError(null)
                     }}
                     placeholder="Sua senha"
-                    className="min-h-[44px] w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] py-2.5 pl-3.5 pr-16 text-sm text-[var(--fg)] shadow-inner outline-none transition focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20"
+                    className="min-h-[44px] w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] py-2.5 pl-3.5 pr-16 text-sm text-[var(--fg)] outline-none transition focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20"
                   />
                   <button
                     type="button"
@@ -552,7 +549,7 @@ function LoginFormContent() {
               <button
                 type="submit"
                 disabled={isBusy}
-                className="min-h-[48px] w-full rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[var(--accent-fg)] shadow-lg shadow-[var(--accent)]/20 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--accent-hover)] hover:shadow-xl hover:shadow-[var(--accent)]/30 active:translate-y-0 active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+                className="min-h-[48px] w-full rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[var(--accent-fg)] shadow-lg shadow-[var(--accent)]/20 transition-transform duration-150 hover:-translate-y-0.5 hover:bg-[var(--accent-hover)] active:translate-y-0 active:scale-[0.99] disabled:opacity-60 cursor-pointer"
               >
                 {loadingEmail ? 'Entrando...' : 'Entrar'}
               </button>
@@ -590,50 +587,42 @@ function LoginFormContent() {
 }
 
 export default function LoginPage() {
-  const [spotlight, setSpotlight] = useState({ x: 50, y: 35 })
+  const spotlightRef = useRef<HTMLDivElement | null>(null)
 
   function handleMouseMove(e: React.MouseEvent<HTMLElement>) {
+    const el = spotlightRef.current
+    if (!el) return
     const rect = e.currentTarget.getBoundingClientRect()
     if (!rect.width || !rect.height) return
     const x = Math.round(((e.clientX - rect.left) / rect.width) * 100)
     const y = Math.round(((e.clientY - rect.top) / rect.height) * 100)
-    setSpotlight({ x, y })
+    el.style.background = `radial-gradient(620px circle at ${x}% ${y}%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 65%)`
   }
 
   return (
     <main
       onMouseMove={handleMouseMove}
-      className="relative flex-1 flex items-center justify-center overflow-hidden px-4 py-8 sm:px-8 sm:py-12"
+      className="relative flex flex-1 items-center justify-center overflow-x-clip px-4 py-8 sm:px-8 sm:py-12"
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 transition-opacity duration-300"
-        style={{
-          background: `radial-gradient(600px circle at ${spotlight.x}% ${spotlight.y}%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 65%)`,
-        }}
+        className="pointer-events-none fixed inset-0 z-0 bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] bg-[size:2.5rem_2.5rem] opacity-25 [mask-image:radial-gradient(ellipse_85%_80%_at_50%_35%,#000_35%,transparent_100%)]"
       />
 
       <div
+        ref={spotlightRef}
         aria-hidden="true"
-        className="pointer-events-none absolute -top-36 left-1/2 h-[26rem] w-[48rem] -translate-x-1/2 rounded-full bg-[var(--accent)]/15 blur-3xl animate-pulse"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-32 left-1/4 h-80 w-80 rounded-full bg-[var(--accent)]/10 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] bg-[size:2.5rem_2.5rem] opacity-30 [mask-image:radial-gradient(ellipse_85%_80%_at_50%_50%,#000_40%,transparent_100%)]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_45%,var(--bg)_100%)] opacity-75"
+        className="pointer-events-none fixed inset-0 z-[1]"
+        style={{
+          background:
+            'radial-gradient(620px circle at 50% 35%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 65%)',
+        }}
       />
 
       <div className="relative z-10 flex w-full justify-center">
         <Suspense
           fallback={
-            <div className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)]/90 p-6 sm:p-8 text-center font-mono text-sm text-[var(--fg-muted)] shadow-xl backdrop-blur-xl">
+            <div className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6 sm:p-8 text-center font-mono text-sm text-[var(--fg-muted)] shadow-xl">
               Carregando...
             </div>
           }
