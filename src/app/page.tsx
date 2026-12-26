@@ -1,6 +1,12 @@
 import { Suspense } from 'react'
 import Link from 'next/link'
 import { ChristmasFooterSleigh } from '@/components/ChristmasScene'
+import {
+  NewYearFireworksCanvas,
+  NewYearFooterBanner,
+  NewYearHeaderBadge,
+} from '@/components/NewYearScene'
+import { NewYearSplash } from '@/components/NewYearSplash'
 import { HomeAuthActions } from '@/components/home-auth-actions'
 import { LessonStageShell } from '@/components/lesson-stage-shell'
 
@@ -28,15 +34,21 @@ const COMO_FUNCIONA = [
 export default function HomePage() {
   return (
     <>
+      <NewYearSplash />
+      <NewYearFireworksCanvas />
+
       <LessonStageShell>
         <div className="mx-auto w-full max-w-5xl space-y-12 overflow-visible">
           <div className="grid w-full items-center gap-8 overflow-visible lg:grid-cols-12">
             {/* Coluna principal */}
             <div className="space-y-6 overflow-visible lg:col-span-7">
-              <span className="inline-flex items-center gap-2 rounded-full border border-[var(--accent)]/35 bg-[var(--accent)]/10 px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-[var(--accent)]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-                Lógica de programação e JavaScript do zero
-              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-2 rounded-full border border-[var(--accent)]/35 bg-[var(--accent)]/10 px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-[var(--accent)]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
+                  Lógica de programação e JavaScript do zero
+                </span>
+                <NewYearHeaderBadge />
+              </div>
 
               <h1 className="text-3xl font-bold leading-tight tracking-tight text-[var(--fg)] sm:text-5xl">
                 Aprenda programação escrevendo código de verdade.
@@ -51,14 +63,14 @@ export default function HomePage() {
               <div className="flex min-h-[44px] flex-col gap-3 pt-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
                 <Link
                   href="/aulas"
-                  className="christmas-cta-shine inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[var(--accent-fg)] shadow-lg shadow-[var(--accent)]/20 transition-transform duration-150 hover:-translate-y-0.5 hover:bg-[var(--accent-hover)] sm:w-auto"
+                  className="newyear-cta-shine christmas-cta-shine inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[var(--accent-fg)] shadow-lg shadow-[var(--accent)]/20 transition-transform duration-150 hover:-translate-y-0.5 hover:bg-[var(--accent-hover)] sm:w-auto"
                 >
                   Ver trilha de aulas →
                 </Link>
 
                 <Link
                   href="/desafios"
-                  className="christmas-cta-shine inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] px-5 py-2.5 text-sm font-semibold text-[var(--fg)] transition-transform duration-150 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:bg-[var(--bg-subtle)] sm:w-auto"
+                  className="newyear-cta-shine christmas-cta-shine inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] px-5 py-2.5 text-sm font-semibold text-[var(--fg)] transition-transform duration-150 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:bg-[var(--bg-subtle)] sm:w-auto"
                 >
                   Praticar desafios
                 </Link>
@@ -75,7 +87,7 @@ export default function HomePage() {
                 aria-hidden="true"
                 className="pointer-events-none absolute -inset-1 rounded-3xl bg-gradient-to-tr from-[var(--accent)]/35 via-[var(--accent)]/10 to-[var(--accent)]/25 opacity-60 blur-xl"
               />
-              <div className="christmas-card-frame relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] shadow-2xl">
+              <div className="newyear-card-frame christmas-card-frame relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] shadow-2xl">
                 <div className="flex items-center justify-between border-b border-[var(--border)] bg-[var(--bg-subtle)] px-4 py-3">
                   <div className="flex items-center gap-2" aria-hidden="true">
                     <span className="h-3 w-3 rounded-full bg-rose-500/80" />
@@ -133,7 +145,7 @@ export default function HomePage() {
             {COMO_FUNCIONA.map((item) => (
               <div
                 key={item.step}
-                className="christmas-card-frame rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)]/95 p-5 shadow-sm"
+                className="newyear-card-frame christmas-card-frame rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)]/95 p-5 shadow-sm"
               >
                 <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--accent)]">
                   {item.step}
@@ -170,6 +182,7 @@ export default function HomePage() {
           </div>
 
           <ChristmasFooterSleigh />
+          <NewYearFooterBanner />
         </div>
       </footer>
     </>

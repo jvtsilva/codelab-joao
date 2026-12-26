@@ -1,11 +1,63 @@
 export const HOLIDAY_STORAGE_KEY = 'codelab_joao_holiday'
 export const HOLIDAY_SOUND_KEY = 'codelab_joao_holiday_sound'
+export const HOLIDAY_MANUAL_KEY = 'codelab_joao_holiday_manual'
 export const HOLIDAY_CHANGE_EVENT = 'codelab-holiday-change'
 
 export type HolidayTheme = 'christmas' | 'newyear' | 'neon' | 'off'
 
+const TIME_ZONE = 'America/Sao_Paulo'
+
+function getSaoPauloDateParts(date: Date = new Date()): {
+  year: number
+  month: number
+  day: number
+  hour: number
+  minute: number
+} {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: TIME_ZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).formatToParts(date)
+
+  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? 0)
+  return {
+    year: get('year'),
+    month: get('month'),
+    day: get('day'),
+    hour: get('hour'),
+    minute: get('minute'),
+  }
+}
+
 export function isDecember(date: Date = new Date()): boolean {
-  return date.getMonth() === 11
+  return getSaoPauloDateParts(date).month === 12
+}
+
+export function getScheduledHoliday(date: Date = new Date()): HolidayTheme {
+  const { year, month, day, hour } = getSaoPauloDateParts(date)
+
+  // Janela temporária de teste para o deploy das 21:00 de 26/12/2026 (remover após validar)
+  if (year === 2026 && month === 12 && day === 26 && hour >= 21) {
+    return 'newyear'
+  }
+
+  if (month === 12 && day >= 1 && day <= 26) return 'christmas'
+  if ((month === 12 && day >= 27) || (month === 1 && day <= 7)) return 'newyear'
+  return 'off'
+}
+
+export function hasManualHolidayOverride(): boolean {
+  if (typeof window === 'undefined') return false
+  try {
+    return window.localStorage.getItem(HOLIDAY_MANUAL_KEY) === '1'
+  } catch {
+    return false
+  }
 }
 
 export function getStoredHoliday(): HolidayTheme | null {
@@ -30,18 +82,25 @@ export function getActiveHoliday(): HolidayTheme {
   }
 
   const saved = getStoredHoliday()
-  if (saved === 'christmas' || saved === 'newyear' || saved === 'neon') {
+  if (hasManualHolidayOverride() && saved) {
     return saved
   }
-  if (isDecember()) return 'christmas'
-  return saved ?? 'off'
+
+  return getScheduledHoliday()
 }
 
 export function isChristmasActive(): boolean {
   return getActiveHoliday() === 'christmas'
 }
 
-export function setHolidayMode(mode: HolidayTheme): void {
+export function isNewYearActive(): boolean {
+  return getActiveHoliday() === 'newyear'
+}
+
+export function setHolidayMode(
+  mode: HolidayTheme,
+  options?: { manual?: boolean },
+): void {
   if (typeof document === 'undefined') return
 
   const root = document.documentElement
@@ -53,13 +112,26 @@ export function setHolidayMode(mode: HolidayTheme): void {
 
   try {
     window.localStorage.setItem(HOLIDAY_STORAGE_KEY, mode)
+    if (options?.manual !== false) {
+      window.localStorage.setItem(HOLIDAY_MANUAL_KEY, '1')
+    }
   } catch {
     // Ignora storage bloqueado
   }
 
   window.dispatchEvent(
-    new CustomEvent(HOLIDAY_CHANGE_EVENT, { detail: { mode } })
+    new CustomEvent(HOLIDAY_CHANGE_EVENT, { detail: { mode } }),
   )
+}
+
+export function clearHolidayManualOverride(): void {
+  if (typeof window === 'undefined') return
+  try {
+    window.localStorage.removeItem(HOLIDAY_MANUAL_KEY)
+  } catch {
+    // Ignora storage bloqueado
+  }
+  setHolidayMode(getScheduledHoliday(), { manual: false })
 }
 
 export function setChristmasMode(enabled: boolean): void {
