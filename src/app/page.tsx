@@ -1,6 +1,7 @@
 import { Suspense } from 'react'
 import Link from 'next/link'
 import { ChristmasFooterSleigh } from '@/components/ChristmasScene'
+import { NewYearCountdown } from '@/components/NewYearCountdown'
 import {
   NewYearFireworksCanvas,
   NewYearFooterBanner,
@@ -78,6 +79,10 @@ export default function HomePage() {
                 <Suspense fallback={null}>
                   <HomeAuthActions variant="hero" />
                 </Suspense>
+              </div>
+
+              <div className="pt-1">
+                <NewYearCountdown />
               </div>
             </div>
 
