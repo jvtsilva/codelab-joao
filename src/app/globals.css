@@ -80,43 +80,12 @@
   --holiday-glow: color-mix(in srgb, #d97706 18%, transparent);
 }
 
-[data-holiday="newyear"][data-theme="dark"],
-:root[data-holiday="newyear"]:not([data-theme="light"]) {
-  --bg: #090d16;
-  --bg-elevated: #111827;
-  --bg-subtle: #192234;
-  --fg: #f8fafc;
-  --fg-muted: #cbd5e1;
-  --border: #3b3522;
-  --accent: #facc15;
-  --accent-hover: #eab308;
+[data-holiday="new-year"] {
+  --accent: #eab308;
+  --accent-hover: #ca8a04;
   --accent-fg: #111827;
-  --success: #22c55e;
-  --danger: #ef4444;
-  --syntax-number: #fde047;
-  --syntax-fn: #facc15;
-  --syntax-string: #fef08a;
-  --holiday-border: color-mix(in srgb, #facc15 65%, var(--border));
-  --holiday-glow: color-mix(in srgb, #facc15 30%, transparent);
-}
-
-[data-holiday="newyear"][data-theme="light"] {
-  --bg: #fcfaf2;
-  --bg-elevated: #ffffff;
-  --bg-subtle: #f5efe0;
-  --fg: #111827;
-  --fg-muted: #4b5563;
-  --border: #e2d4a6;
-  --accent: #ca8a04;
-  --accent-hover: #a16207;
-  --accent-fg: #ffffff;
-  --success: #15803d;
-  --danger: #dc2626;
-  --syntax-number: #b45309;
-  --syntax-fn: #a16207;
-  --syntax-string: #854d0e;
   --holiday-border: color-mix(in srgb, #eab308 55%, var(--border));
-  --holiday-glow: color-mix(in srgb, #eab308 20%, transparent);
+  --holiday-glow: color-mix(in srgb, #e2e8f0 24%, transparent);
 }
 
 @theme inline {
@@ -142,6 +111,9 @@
   a,
   [role="button"] {
     -webkit-tap-highlight-color: transparent;
+    transition-property: border-color, opacity, transform !important;
+    transition-duration: 120ms !important;
+    transition-timing-function: ease-out !important;
   }
 
   input,
@@ -219,37 +191,13 @@ html[data-holiday="christmas"] footer::after {
   content: none;
 }
 
-html[data-holiday="newyear"] footer {
-  position: relative;
-  z-index: 20;
-  padding: 0.7rem 1rem calc(0.75rem + env(safe-area-inset-bottom, 0px)) !important;
-  background-color: var(--bg-elevated);
-  border-top: 1px solid var(--holiday-border);
-  box-shadow: inset 0 -2px 24px -10px var(--holiday-glow);
-}
-
-html[data-holiday="newyear"] header {
-  border-bottom: 1px solid var(--holiday-border);
-  box-shadow: 0 6px 24px -14px var(--holiday-glow);
-}
-
 html[data-holiday="christmas"] .christmas-card-frame {
-  border-color: var(--holiday-border);
-  box-shadow: 0 12px 30px -16px var(--holiday-glow);
-}
-
-html[data-holiday="newyear"] .newyear-card-frame {
   border-color: var(--holiday-border);
   box-shadow: 0 12px 30px -16px var(--holiday-glow);
 }
 
 html[data-holiday="christmas"] .christmas-cta-shine:hover,
 html[data-holiday="christmas"] .christmas-cta-shine:focus-visible {
-  box-shadow: 0 0 0 2px color-mix(in srgb, #dc2626 40%, transparent);
-}
-
-html[data-holiday="newyear"] .newyear-cta-shine:hover,
-html[data-holiday="newyear"] .newyear-cta-shine:focus-visible {
   box-shadow: 0 0 0 2px color-mix(in srgb, #facc15 45%, transparent);
 }
 
@@ -263,26 +211,9 @@ html[data-holiday="newyear"] .newyear-cta-shine:focus-visible {
   }
 }
 
-@keyframes newyear-spark-pulse {
-  0%,
-  100% {
-    opacity: 0.35;
-    transform: scale(0.85);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.2);
-  }
-}
-
 .christmas-bulb-anim {
   animation: christmas-bulb-pulse 0.9s ease-in-out infinite;
   will-change: opacity;
-}
-
-.newyear-spark-anim {
-  animation: newyear-spark-pulse 1.4s ease-in-out infinite;
-  will-change: opacity, transform;
 }
 
 html[data-holiday="christmas"] ::selection {
@@ -290,16 +221,9 @@ html[data-holiday="christmas"] ::selection {
   color: var(--fg);
 }
 
-html[data-holiday="newyear"] ::selection {
-  background: color-mix(in srgb, #facc15 30%, transparent);
-  color: var(--fg);
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .christmas-bulb-anim,
-  .newyear-spark-anim {
+  .christmas-bulb-anim {
     animation: none;
     opacity: 1;
-    transform: none;
   }
 }

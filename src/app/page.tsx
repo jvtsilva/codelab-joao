@@ -1,185 +1,177 @@
-'use client'
+import { Suspense } from 'react'
+import Link from 'next/link'
+import { ChristmasFooterSleigh } from '@/components/ChristmasScene'
+import { HomeAuthActions } from '@/components/home-auth-actions'
+import { LessonStageShell } from '@/components/lesson-stage-shell'
 
-import { useEffect, useRef, useState } from 'react'
-import { useHoliday } from '@/components/HolidayProvider'
+const COMO_FUNCIONA = [
+  {
+    step: '01 · Base sem pressa',
+    title: 'Entenda a lógica do zero',
+    description:
+      'Comece pelo que é programar, como o computador lê instruções e como funciona o JavaScript, com explicações calmas e erros comuns explicados.',
+  },
+  {
+    step: '02 · Prática real',
+    title: 'Execute direto no terminal',
+    description:
+      'Salve os scripts das lições e rode com node arquivo.js para ver o resultado na hora, sem depender de tela ou configuração complexa.',
+  },
+  {
+    step: '03 · Fixação',
+    title: 'Teste nos desafios práticos',
+    description:
+      'Resolva exercícios com casos de teste claros e acompanhe sua evolução no seu ritmo até ganhar confiança de verdade.',
+  },
+]
 
-interface Particle {
-  x: number
-  y: number
-  vx: number
-  vy: number
-  alpha: number
-  color: string
-}
-
-export function NewYearHeaderBadge() {
-  const { isNewYear } = useHoliday()
-
-  if (!isNewYear) return null
-
+export default function HomePage() {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/60 bg-amber-400/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-300 shadow-[0_0_16px_rgba(250,204,21,0.2)]">
-      <span className="newyear-spark-anim h-1.5 w-1.5 rounded-full bg-amber-300" />
-      Feliz 2027 · Ano Novo
-    </span>
-  )
-}
+    <>
+      <LessonStageShell>
+        <div className="mx-auto w-full max-w-5xl space-y-12 overflow-visible">
+          <div className="grid w-full items-center gap-8 overflow-visible lg:grid-cols-12">
+            {/* Coluna principal */}
+            <div className="space-y-6 overflow-visible lg:col-span-7">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[var(--accent)]/35 bg-[var(--accent)]/10 px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-[var(--accent)]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
+                Lógica de programação e JavaScript do zero
+              </span>
 
-export function NewYearFireworksCanvas() {
-  const { isNewYear } = useHoliday()
-  const canvasRef = useRef<HTMLCanvasElement | null>(null)
-  const [splashOpen, setSplashOpen] = useState(false)
+              <h1 className="text-3xl font-bold leading-tight tracking-tight text-[var(--fg)] sm:text-5xl">
+                Aprenda programação escrevendo código de verdade.
+              </h1>
 
-  useEffect(() => {
-    if (!isNewYear) {
-      setSplashOpen(false)
-      return
-    }
+              <p className="max-w-2xl text-base leading-relaxed text-[var(--fg-muted)] sm:text-lg">
+                O intuito do Codelab João é ensinar lógica de programação e JavaScript do zero no
+                terminal, sem pressa, com lições passo a passo, desafios práticos e acompanhamento
+                do seu progresso.
+              </p>
 
-    const checkSplash = () => {
-      const dialog = document.querySelector(
-        '[role="dialog"][aria-label="Feliz 2027"]',
-      )
-      setSplashOpen(Boolean(dialog))
-    }
+              <div className="flex min-h-[44px] flex-col gap-3 pt-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+                <Link
+                  href="/aulas"
+                  className="christmas-cta-shine inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[var(--accent-fg)] shadow-lg shadow-[var(--accent)]/20 transition-transform duration-150 hover:-translate-y-0.5 hover:bg-[var(--accent-hover)] sm:w-auto"
+                >
+                  Ver trilha de aulas →
+                </Link>
 
-    checkSplash()
+                <Link
+                  href="/desafios"
+                  className="christmas-cta-shine inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] px-5 py-2.5 text-sm font-semibold text-[var(--fg)] transition-transform duration-150 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:bg-[var(--bg-subtle)] sm:w-auto"
+                >
+                  Praticar desafios
+                </Link>
 
-    const observer = new MutationObserver(checkSplash)
-    observer.observe(document.body, { childList: true, subtree: true })
+                <Suspense fallback={null}>
+                  <HomeAuthActions variant="hero" />
+                </Suspense>
+              </div>
+            </div>
 
-    return () => observer.disconnect()
-  }, [isNewYear])
+            {/* Janela de código ilustrativa */}
+            <div className="group/hero relative lg:col-span-5">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-1 rounded-3xl bg-gradient-to-tr from-[var(--accent)]/35 via-[var(--accent)]/10 to-[var(--accent)]/25 opacity-60 blur-xl"
+              />
+              <div className="christmas-card-frame relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] shadow-2xl">
+                <div className="flex items-center justify-between border-b border-[var(--border)] bg-[var(--bg-subtle)] px-4 py-3">
+                  <div className="flex items-center gap-2" aria-hidden="true">
+                    <span className="h-3 w-3 rounded-full bg-rose-500/80" />
+                    <span className="h-3 w-3 rounded-full bg-amber-400/80" />
+                    <span className="h-3 w-3 rounded-full bg-emerald-400/80" />
+                  </div>
+                  <span className="font-mono text-xs text-[var(--fg-muted)]">
+                    codelab/<span className="text-[var(--fg)]">aula-01.js</span>
+                  </span>
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--accent)]">
+                    node
+                  </span>
+                </div>
 
-  useEffect(() => {
-    if (!isNewYear || splashOpen) return
+                <div className="overflow-x-auto px-4 py-4 font-mono text-xs leading-6 sm:text-[13px]">
+                  <p className="text-[var(--fg-muted)]">
+                    <span className="text-[var(--accent)]">{'//'}</span>{' '}
+                    <span className="text-[var(--fg-muted)]">node aula-01.js</span>
+                  </p>
+                  <p className="text-[var(--fg-muted)]">
+                    console.<span className="text-sky-400">log</span>(
+                    <span className="text-emerald-400">&quot;1. Pensar no passo a passo&quot;</span>)
+                  </p>
+                  <p className="text-[var(--fg-muted)]">
+                    console.<span className="text-sky-400">log</span>(
+                    <span className="text-emerald-400">&quot;2. Escrever o código&quot;</span>)
+                  </p>
+                  <p className="text-[var(--fg-muted)]">
+                    console.<span className="text-sky-400">log</span>(
+                    <span className="text-emerald-400">&quot;3. Rodar no terminal&quot;</span>)
+                  </p>
+                  <p className="text-[var(--fg-muted)]">
+                    <span className="text-[var(--accent)]">{'//'}</span>{' '}
+                    <span className="text-emerald-400">pronto para executar</span>
+                    <span
+                      aria-hidden="true"
+                      className="ml-1.5 inline-block h-3.5 w-2 translate-y-0.5 bg-[var(--accent)]"
+                    />
+                  </p>
+                </div>
 
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reducedMotion) return
+                <div className="flex items-center justify-between border-t border-[var(--border)] bg-[var(--bg-subtle)] px-4 py-2.5 font-mono text-[11px] text-[var(--fg-muted)]">
+                  <span>passo a passo · prática real</span>
+                  <span className="text-emerald-500">● pronto</span>
+                </div>
+              </div>
+            </div>
+          </div>
 
-    const canvas = canvasRef.current
-    if (!canvas) return
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
+          {/* Intuito e fluxo de estudo direto na tela inicial */}
+          <section
+            aria-label="Como funciona o Codelab João"
+            className="grid gap-4 sm:grid-cols-3"
+          >
+            {COMO_FUNCIONA.map((item) => (
+              <div
+                key={item.step}
+                className="christmas-card-frame rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)]/95 p-5 shadow-sm"
+              >
+                <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--accent)]">
+                  {item.step}
+                </p>
+                <h2 className="mt-2 text-base font-semibold text-[var(--fg)]">{item.title}</h2>
+                <p className="mt-1.5 text-sm leading-relaxed text-[var(--fg-muted)]">
+                  {item.description}
+                </p>
+              </div>
+            ))}
+          </section>
+        </div>
+      </LessonStageShell>
 
-    let animationFrameId = 0
-    let paused = document.hidden
-    let particles: Particle[] = []
-    const colors = ['#facc15', '#fde047', '#38bdf8', '#f8fafc']
+      <footer className="relative z-20 mt-auto w-full border-t border-[var(--border)] bg-[var(--bg-elevated)]">
+        <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 px-4 py-5 text-xs text-[var(--fg-muted)] sm:px-8">
+          <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
+            <p className="font-mono">Projeto - Codelab João</p>
 
-    const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
-      canvas.width = Math.floor(window.innerWidth * dpr)
-      canvas.height = Math.floor(window.innerHeight * dpr)
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    }
+            <div className="flex flex-wrap items-center justify-center gap-6">
+              <Link
+                href="/privacidade"
+                className="transition-colors hover:text-[var(--fg)] hover:underline"
+              >
+                Política de Privacidade
+              </Link>
+              <Link
+                href="/termos"
+                className="transition-colors hover:text-[var(--fg)] hover:underline"
+              >
+                Termos de Uso
+              </Link>
+            </div>
+          </div>
 
-    const spawnBurst = () => {
-      if (paused) return
-      const w = window.innerWidth
-      const h = window.innerHeight
-      const originX = w * (0.15 + Math.random() * 0.7)
-      const originY = h * (0.14 + Math.random() * 0.28)
-      const color = colors[Math.floor(Math.random() * colors.length)]
-
-      for (let i = 0; i < 18; i++) {
-        const angle = (Math.PI * 2 * i) / 18
-        const speed = 1.2 + Math.random() * 2.4
-        particles.push({
-          x: originX,
-          y: originY,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          alpha: 0.85,
-          color,
-        })
-      }
-    }
-
-    const onVisibilityChange = () => {
-      paused = document.hidden
-      if (!paused) {
-        animationFrameId = window.requestAnimationFrame(tick)
-      } else if (animationFrameId) {
-        window.cancelAnimationFrame(animationFrameId)
-        animationFrameId = 0
-      }
-    }
-
-    resize()
-    spawnBurst()
-    const burstInterval = window.setInterval(spawnBurst, 2600)
-    window.addEventListener('resize', resize)
-    document.addEventListener('visibilitychange', onVisibilityChange)
-
-    const tick = () => {
-      if (paused) return
-      const w = window.innerWidth
-      const h = window.innerHeight
-      ctx.clearRect(0, 0, w, h)
-
-      particles = particles
-        .map((p) => ({
-          ...p,
-          x: p.x + p.vx,
-          y: p.y + p.vy + 0.03,
-          vx: p.vx * 0.985,
-          vy: p.vy * 0.985,
-          alpha: p.alpha - 0.014,
-        }))
-        .filter((p) => p.alpha > 0.02)
-
-      for (const p of particles) {
-        ctx.globalAlpha = p.alpha * 0.65
-        ctx.fillStyle = p.color
-        ctx.beginPath()
-        ctx.arc(p.x, p.y, 2, 0, Math.PI * 2)
-        ctx.fill()
-      }
-
-      ctx.globalAlpha = 1
-      animationFrameId = window.requestAnimationFrame(tick)
-    }
-
-    if (!paused) {
-      animationFrameId = window.requestAnimationFrame(tick)
-    }
-
-    return () => {
-      window.clearInterval(burstInterval)
-      window.removeEventListener('resize', resize)
-      document.removeEventListener('visibilitychange', onVisibilityChange)
-      if (animationFrameId) window.cancelAnimationFrame(animationFrameId)
-    }
-  }, [isNewYear, splashOpen])
-
-  if (!isNewYear || splashOpen) return null
-
-  return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 h-full w-full opacity-55"
-    />
-  )
-}
-
-export function NewYearFooterBanner() {
-  const { isNewYear } = useHoliday()
-
-  if (!isNewYear) return null
-
-  return (
-    <div
-      aria-hidden="true"
-      className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-amber-400/40 pt-2 font-mono text-[11px]"
-    >
-      <span className="font-semibold text-amber-300">
-        ✦ Feliz 2027 — Ano Novo com lógica em JS do zero
-      </span>
-      <span className="text-[var(--fg-muted)]">
-        codelab joão · virada de temporada
-      </span>
-    </div>
+          <ChristmasFooterSleigh />
+        </div>
+      </footer>
+    </>
   )
 }

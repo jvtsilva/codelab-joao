@@ -30,41 +30,14 @@ const themeInitScript = `
     root.setAttribute('data-theme', theme);
     root.style.colorScheme = theme;
 
-    var hasManual = localStorage.getItem('codelab_joao_holiday_manual') === '1';
     var savedHoliday = localStorage.getItem('codelab_joao_holiday');
-    var validModes = ['christmas', 'newyear', 'neon', 'off'];
-    var holiday = '';
-
-    if (hasManual && validModes.indexOf(savedHoliday) !== -1) {
-      holiday = savedHoliday === 'off' ? '' : savedHoliday;
-    } else {
-      var parts = new Intl.DateTimeFormat('en-CA', {
-        timeZone: 'America/Sao_Paulo',
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        hour12: false,
-      }).formatToParts(new Date());
-
-      var getPart = function (type) {
-        var found = parts.find(function (p) { return p.type === type; });
-        return found ? Number(found.value) : 0;
-      };
-
-      var year = getPart('year');
-      var month = getPart('month');
-      var day = getPart('day');
-      var hour = getPart('hour');
-
-      if (year === 2026 && month === 12 && day === 26 && hour >= 21) {
-        holiday = 'newyear';
-      } else if (month === 12 && day >= 1 && day <= 26) {
-        holiday = 'christmas';
-      } else if ((month === 12 && day >= 27) || (month === 1 && day <= 7)) {
-        holiday = 'newyear';
-      }
-    }
+    var isDecember = new Date().getMonth() === 11;
+    var holiday =
+      savedHoliday === 'off'
+        ? 'off'
+        : savedHoliday === 'christmas' || isDecember
+          ? 'christmas'
+          : '';
 
     if (holiday) {
       root.setAttribute('data-holiday', holiday);
